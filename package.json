@@ -1,0 +1,34 @@
+{
+  "name": "comercio45-website",
+  "version": "1.0.0",
+  "description": "Sitio web oficial de la Escuela Superior de Comercio Nº 45 Dr. José Roberto González",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx serve . -p 8000",
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": [
+    "educacion",
+    "terciario",
+    "sistemas",
+    "informatica",
+    "santa-fe",
+    "san-justo",
+    "comercio-45"
+  ],
+  "author": "Escuela Superior de Comercio Nº 45",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/comercio45/website"
+  },
+  "homepage": "https://comercio45.github.io/website",
+  "devDependencies": {},
+  "dependencies": {},
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
