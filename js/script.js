@@ -971,6 +971,585 @@ function initDocumentsDropdown() {
     }
 }
 
+// ===== PLAN DE ESTUDIOS FUNCTIONALITY =====
+function showPlanDeEstudios() {
+    const modal = new bootstrap.Modal(document.getElementById('planEstudiosModal'));
+    modal.show();
+    
+    // Track plan de estudios views
+    if (typeof gtag !== 'undefined') {
+        gtag('event', 'plan_estudios_view', {
+            'content_type': 'plan_estudios',
+            'content_id': 'plan_completo'
+        });
+    }
+}
+
+function downloadMateriasFolleto() {
+    // Generar un folleto específico de las materias
+    const materias = {
+        primerAño: [
+            'Comunicación',
+            'Unidad de Definición Institucional I',
+            'Matemática',
+            'Inglés Técnico I',
+            'Psicosociología de las Organizaciones',
+            'Modelos de Negocios',
+            'Arquitectura de las Computadoras',
+            'Gestión de Software I',
+            'Análisis de Sistemas Organizacionales'
+        ],
+        segundoAño: [
+            'Problemáticas Socio Contemporáneas',
+            'Unidad de Definición Institucional II',
+            'Inglés Técnico II',
+            'Estadística',
+            'Innovación y Desarrollo Emprendedor',
+            'Gestión de Software II',
+            'Estrategias de Negocios',
+            'Desarrollo de Sistemas',
+            'Práctica Profesionalizante I'
+        ],
+        tercerAño: [
+            'Ética y Responsabilidad Social',
+            'Derecho y Legislación Laboral',
+            'Redes y Comunicaciones',
+            'Seguridad de los Sistemas',
+            'Bases de Datos',
+            'Sistema de Información Organizacional',
+            'Desarrollo de Sistemas Web',
+            'Práctica Profesionalizante II'
+        ]
+    };
+
+    // Crear contenido HTML para el folleto
+    const folletoHTML = `
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Folleto - Plan de Estudios</title>
+            <style>
+                body { 
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                    margin: 20px; 
+                    line-height: 1.6;
+                    color: #333;
+                    background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 50%, #e3b800 100%);
+                    min-height: 100vh;
+                }
+                
+                .container {
+                    background: white;
+                    border-radius: 20px;
+                    padding: 30px;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                    margin: 20px auto;
+                    max-width: 900px;
+                }
+                
+                .logo-section {
+                    text-align: center;
+                    margin-bottom: 30px;
+                    padding: 25px 0;
+                    background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%);
+                    border-radius: 15px;
+                    position: relative;
+                    overflow: hidden;
+                }
+                
+                .logo-section::before {
+                    content: '';
+                    position: absolute;
+                    top: -50%;
+                    left: -50%;
+                    width: 200%;
+                    height: 200%;
+                    background: radial-gradient(circle, rgba(227, 184, 0, 0.2) 0%, transparent 70%);
+                    animation: logoShimmer 4s ease-in-out infinite;
+                }
+                
+                @keyframes logoShimmer {
+                    0%, 100% { transform: rotate(0deg) scale(1); }
+                    50% { transform: rotate(180deg) scale(1.1); }
+                }
+                
+                .logo-container {
+                    position: relative;
+                    z-index: 2;
+                    display: inline-block;
+                    padding: 15px;
+                    background: rgba(227, 184, 0, 0.15);
+                    border-radius: 15px;
+                    backdrop-filter: blur(10px);
+                    border: 3px solid rgba(227, 184, 0, 0.5);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                    margin-bottom: 15px;
+                }
+                
+                .logo {
+                    width: 120px;
+                    height: auto;
+                    border-radius: 10px;
+                    object-fit: contain;
+                    border: 2px solid #e3b800;
+                    box-shadow: 0 0 20px rgba(227, 184, 0, 0.6);
+                    animation: logoPulse 2s ease-in-out infinite alternate;
+                    background: white;
+                    padding: 5px;
+                }
+                
+                @keyframes logoPulse {
+                    0% { box-shadow: 0 0 20px rgba(227, 184, 0, 0.6); }
+                    100% { box-shadow: 0 0 30px rgba(227, 184, 0, 0.9), 0 0 40px rgba(227, 184, 0, 0.4); }
+                }
+                
+                .logo-text {
+                    color: white;
+                    position: relative;
+                    z-index: 2;
+                }
+                
+                .logo-text h1 {
+                    font-size: 1.8em;
+                    margin: 0;
+                    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                    font-weight: bold;
+                    color: #e3b800;
+                }
+                
+                .logo-text h2 {
+                    font-size: 1em;
+                    margin: 5px 0;
+                    font-style: italic;
+                    opacity: 0.95;
+                    color: white;
+                }
+                
+                .header { 
+                    text-align: center; 
+                    margin-bottom: 30px;
+                    border-bottom: 3px solid #2f6c3a;
+                    padding-bottom: 20px;
+                }
+                .institution { 
+                    color: #2f6c3a; 
+                    font-size: 24px; 
+                    font-weight: bold;
+                    margin-bottom: 10px;
+                }
+                .career-title { 
+                    color: #e3b800; 
+                    font-size: 20px; 
+                    font-weight: bold;
+                }
+                .year-section { 
+                    margin: 30px 0; 
+                    page-break-inside: avoid;
+                }
+                .year-title { 
+                    background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%); 
+                    color: white; 
+                    padding: 15px; 
+                    font-size: 18px; 
+                    font-weight: bold;
+                    border-radius: 8px;
+                    text-align: center;
+                    box-shadow: 0 4px 8px rgba(47, 108, 58, 0.3);
+                    border: 2px solid #e3b800;
+                }
+                .subjects { 
+                    display: grid; 
+                    grid-template-columns: 1fr 1fr; 
+                    gap: 10px; 
+                    margin-top: 15px;
+                }
+                .subject { 
+                    padding: 12px 15px; 
+                    background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%); 
+                    border-left: 4px solid #e3b800;
+                    border-radius: 6px;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    transition: all 0.3s ease;
+                    border-top: 1px solid #2f6c3a;
+                }
+                
+                .subject:hover {
+                    transform: translateX(5px);
+                    background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+                    box-shadow: 0 4px 8px rgba(47, 108, 58, 0.2);
+                }
+                .footer {
+                    margin-top: 40px;
+                    text-align: center;
+                    font-size: 12px;
+                    color: #2f6c3a;
+                    border-top: 2px solid #e3b800;
+                    padding-top: 20px;
+                    background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+                    border-radius: 8px;
+                    padding: 20px;
+                    box-shadow: 0 2px 8px rgba(47, 108, 58, 0.1);
+                }
+                
+                .footer strong {
+                    color: #2f6c3a;
+                    font-size: 14px;
+                }
+                .info-box {
+                    background: #e8f4f8;
+                    border: 1px solid #b3d9e6;
+                    border-radius: 5px;
+                    padding: 15px;
+                    margin: 20px 0;
+                }
+                @media print {
+                    body { margin: 15px; }
+                    .year-section { page-break-inside: avoid; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <img src="Img/logo-comercio45.jpeg" alt="Logo Escuela Superior de Comercio Nº 45" class="logo">
+                    </div>
+                    <div class="logo-text">
+                        <h1>Escuela Superior de Comercio Nº 45</h1>
+                        <h2>"Dr. José Roberto González"</h2>
+                    </div>
+                </div>
+                
+                <div class="header">
+                    <div class="career-title">Técnico Superior en Análisis Funcional de Sistemas Informáticos</div>
+                </div>
+
+            <div class="info-box">
+                <strong>Información General:</strong><br>
+                • Duración: 3 años<br>
+                • Modalidad: Presencial<br>
+                • Validez: Nacional<br>
+                • Nivel: Superior No Universitario
+            </div>
+
+            <div class="year-section">
+                <div class="year-title">Primer Año</div>
+                <div class="subjects">
+                    ${materias.primerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                </div>
+            </div>
+
+            <div class="year-section">
+                <div class="year-title">Segundo Año</div>
+                <div class="subjects">
+                    ${materias.segundoAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                </div>
+            </div>
+
+            <div class="year-section">
+                <div class="year-title">Tercer Año</div>
+                <div class="subjects">
+                    ${materias.tercerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                </div>
+            </div>
+
+            <div class="footer">
+                <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
+                <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427261 474</p>
+                <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
+            </div>
+            </div>
+        </body>
+        </html>
+    `;
+
+    // Crear y descargar el archivo
+    const blob = new Blob([folletoHTML], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Folleto_Plan_de_Estudios_Comercio45.html';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    // Mostrar notificación de éxito
+    showNotification('¡Folleto descargado! Abrí el archivo HTML para ver o imprimir el plan de estudios completo.', 'success');
+
+    // Track folleto download
+    if (typeof gtag !== 'undefined') {
+        gtag('event', 'folleto_download', {
+            'content_type': 'folleto_materias',
+            'download_method': 'html_generation'
+        });
+    }
+}
+
+// ===== PDF VIEWER FUNCTIONALITY =====
+let currentPdfUrl = '';
+
+function openPdfViewer(pdfUrl, title) {
+    currentPdfUrl = pdfUrl;
+    const modal = new bootstrap.Modal(document.getElementById('pdfModal'));
+    const modalTitle = document.getElementById('pdfModalLabel');
+    const pdfViewer = document.getElementById('pdfViewer');
+    const pdfLoading = document.getElementById('pdfLoading');
+    
+    // Update modal title
+    modalTitle.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2">
+            <path d="M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8L14 2Z" stroke="currentColor" stroke-width="2"/>
+            <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        ${title}
+    `;
+    
+    // Show loading and hide iframe
+    pdfLoading.style.display = 'flex';
+    pdfViewer.style.display = 'none';
+    
+    // Load PDF
+    pdfViewer.src = pdfUrl;
+    
+    // Show modal
+    modal.show();
+    
+    // Track PDF views
+    if (typeof gtag !== 'undefined') {
+        gtag('event', 'pdf_view', {
+            'pdf_title': title,
+            'pdf_url': pdfUrl
+        });
+    }
+}
+
+function hidePdfLoading() {
+    const pdfViewer = document.getElementById('pdfViewer');
+    const pdfLoading = document.getElementById('pdfLoading');
+    
+    pdfLoading.style.display = 'none';
+    pdfViewer.style.display = 'block';
+}
+
+function downloadCurrentPdf() {
+    if (currentPdfUrl) {
+        const link = document.createElement('a');
+        link.href = currentPdfUrl;
+        link.download = currentPdfUrl.split('/').pop();
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Track downloads
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'pdf_download', {
+                'pdf_url': currentPdfUrl
+            });
+        }
+    }
+}
+
+// Enhanced download brochure function
+function downloadBrochure() {
+    // Create a comprehensive brochure with all information
+    const brochureContent = {
+        title: "Técnico Superior en Análisis Funcional de Sistemas Informáticos",
+        institution: "Escuela Superior de Comercio Nº 45 - Dr. José Roberto González",
+        documents: [
+            'Resolucion/Diseño_Curricular_Analisis_Funcional_de_Sistemas_Informaticos.pdf',
+            'Resolucion/Dec-1559-7-1-Prác-Profesionalizantes.pdf',
+            'Resolucion/Dec-4199-15-Reglamento-Académico-Marco-RAM.pdf',
+            'Resolucion/RAI esc45 san justo version final.pdf'
+        ]
+    };
+    
+    // For now, download the main curriculum document
+    openPdfViewer('Resolucion/Diseño_Curricular_Analisis_Funcional_de_Sistemas_Informaticos.pdf', 'Folleto Informativo - Plan de Estudios');
+    
+    // Show success message
+    showNotification('¡Folleto informativo abierto! Puedes descargarlo usando el botón de descarga.', 'success');
+}
+
+// ===== NOTIFICATION SYSTEM =====
+function showNotification(message, type = 'info') {
+    // Remove any existing notifications
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show`;
+    notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border: none;
+        border-radius: 12px;
+        animation: slideInRight 0.3s ease-out;
+    `;
+    
+    notification.innerHTML = `
+        <div class="d-flex align-items-center">
+            <div class="me-2">
+                ${type === 'success' ? 
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>' :
+                    type === 'error' ?
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/><line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/></svg>' :
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="12" y1="16" x2="12" y2="12" stroke="currentColor" stroke-width="2"/><line x1="12" y1="8" x2="12.01" y2="8" stroke="currentColor" stroke-width="2"/></svg>'
+                }
+            </div>
+            <div class="flex-grow-1">${message}</div>
+            <button type="button" class="btn-close btn-close-${type === 'success' ? 'white' : ''}" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    
+    // Add CSS animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.classList.add('fade');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 150);
+        }
+    }, 5000);
+}
+
+// ===== ENHANCED FORM HANDLING =====
+function initForms() {
+    const contactForm = document.getElementById('contactForm');
+    if (!contactForm) return;
+    
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get form data
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            subject: document.getElementById('subject').value,
+            message: document.getElementById('message').value
+        };
+        
+        // Validate form
+        if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+            showNotification('Por favor, completá todos los campos obligatorios.', 'error');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            showNotification('Por favor, ingresá un email válido.', 'error');
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Enviando...
+        `;
+        submitBtn.disabled = true;
+        
+        // Simulate form submission (replace with actual form handling)
+        setTimeout(() => {
+            // Reset form
+            contactForm.reset();
+            
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            
+            // Show success message
+            showNotification('¡Mensaje enviado correctamente! Te contactaremos pronto.', 'success');
+            
+            // Track form submission
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'form_submit', {
+                    'form_name': 'contact_form',
+                    'subject': formData.subject
+                });
+            }
+        }, 2000);
+    });
+    
+    // Real-time validation
+    const inputs = contactForm.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+    });
+}
+
+function validateField(field) {
+    const value = field.value.trim();
+    let isValid = true;
+    let message = '';
+    
+    if (field.hasAttribute('required') && !value) {
+        isValid = false;
+        message = 'Este campo es obligatorio';
+    } else if (field.type === 'email' && value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+            isValid = false;
+            message = 'Ingresá un email válido';
+        }
+    }
+    
+    // Remove existing feedback
+    const existingFeedback = field.parentNode.querySelector('.invalid-feedback');
+    if (existingFeedback) {
+        existingFeedback.remove();
+    }
+    
+    if (isValid) {
+        field.classList.remove('is-invalid');
+        field.classList.add('is-valid');
+    } else {
+        field.classList.remove('is-valid');
+        field.classList.add('is-invalid');
+        
+        const feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback';
+        feedback.textContent = message;
+        field.parentNode.appendChild(feedback);
+    }
+}
+
 // ===== ERROR HANDLING =====
 window.addEventListener('error', (e) => {
     console.error('Error occurred:', e.error);
