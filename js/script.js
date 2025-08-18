@@ -1022,270 +1022,516 @@ function downloadMateriasFolleto() {
         ]
     };
 
-    // Crear contenido HTML para el folleto
-    const folletoHTML = `
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Folleto - Plan de Estudios</title>
-            <style>
-                body { 
-                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-                    margin: 20px; 
-                    line-height: 1.6;
-                    color: #333;
-                    background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 50%, #e3b800 100%);
-                    min-height: 100vh;
-                }
-                
-                .container {
-                    background: white;
-                    border-radius: 20px;
-                    padding: 30px;
-                    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-                    margin: 20px auto;
-                    max-width: 900px;
-                }
-                
-                .logo-section {
-                    text-align: center;
-                    margin-bottom: 30px;
-                    padding: 25px 0;
-                    background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%);
-                    border-radius: 15px;
-                    position: relative;
-                    overflow: hidden;
-                }
-                
-                .logo-section::before {
-                    content: '';
-                    position: absolute;
-                    top: -50%;
-                    left: -50%;
-                    width: 200%;
-                    height: 200%;
-                    background: radial-gradient(circle, rgba(227, 184, 0, 0.2) 0%, transparent 70%);
-                    animation: logoShimmer 4s ease-in-out infinite;
-                }
-                
-                @keyframes logoShimmer {
-                    0%, 100% { transform: rotate(0deg) scale(1); }
-                    50% { transform: rotate(180deg) scale(1.1); }
-                }
-                
-                .logo-container {
-                    position: relative;
-                    z-index: 2;
-                    display: inline-block;
-                    padding: 15px;
-                    background: rgba(227, 184, 0, 0.15);
-                    border-radius: 15px;
-                    backdrop-filter: blur(10px);
-                    border: 3px solid rgba(227, 184, 0, 0.5);
-                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-                    margin-bottom: 15px;
-                }
-                
-                .logo {
-                    width: 120px;
-                    height: auto;
-                    border-radius: 10px;
-                    object-fit: contain;
-                    border: 2px solid #e3b800;
-                    box-shadow: 0 0 20px rgba(227, 184, 0, 0.6);
-                    animation: logoPulse 2s ease-in-out infinite alternate;
-                    background: white;
-                    padding: 5px;
-                }
-                
-                @keyframes logoPulse {
-                    0% { box-shadow: 0 0 20px rgba(227, 184, 0, 0.6); }
-                    100% { box-shadow: 0 0 30px rgba(227, 184, 0, 0.9), 0 0 40px rgba(227, 184, 0, 0.4); }
-                }
-                
-                .logo-text {
-                    color: white;
-                    position: relative;
-                    z-index: 2;
-                }
-                
-                .logo-text h1 {
-                    font-size: 1.8em;
-                    margin: 0;
-                    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-                    font-weight: bold;
-                    color: #e3b800;
-                }
-                
-                .logo-text h2 {
-                    font-size: 1em;
-                    margin: 5px 0;
-                    font-style: italic;
-                    opacity: 0.95;
-                    color: white;
-                }
-                
-                .header { 
-                    text-align: center; 
-                    margin-bottom: 30px;
-                    border-bottom: 3px solid #2f6c3a;
-                    padding-bottom: 20px;
-                }
-                .institution { 
-                    color: #2f6c3a; 
-                    font-size: 24px; 
-                    font-weight: bold;
-                    margin-bottom: 10px;
-                }
-                .career-title { 
-                    color: #e3b800; 
-                    font-size: 20px; 
-                    font-weight: bold;
-                }
-                .year-section { 
-                    margin: 30px 0; 
-                    page-break-inside: avoid;
-                }
-                .year-title { 
-                    background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%); 
-                    color: white; 
-                    padding: 15px; 
-                    font-size: 18px; 
-                    font-weight: bold;
-                    border-radius: 8px;
-                    text-align: center;
-                    box-shadow: 0 4px 8px rgba(47, 108, 58, 0.3);
-                    border: 2px solid #e3b800;
-                }
-                .subjects { 
-                    display: grid; 
-                    grid-template-columns: 1fr 1fr; 
-                    gap: 10px; 
-                    margin-top: 15px;
-                }
-                .subject { 
-                    padding: 12px 15px; 
-                    background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%); 
-                    border-left: 4px solid #e3b800;
-                    border-radius: 6px;
-                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                    transition: all 0.3s ease;
-                    border-top: 1px solid #2f6c3a;
-                }
-                
-                .subject:hover {
-                    transform: translateX(5px);
-                    background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
-                    box-shadow: 0 4px 8px rgba(47, 108, 58, 0.2);
-                }
-                .footer {
-                    margin-top: 40px;
-                    text-align: center;
-                    font-size: 12px;
-                    color: #2f6c3a;
-                    border-top: 2px solid #e3b800;
-                    padding-top: 20px;
-                    background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
-                    border-radius: 8px;
-                    padding: 20px;
-                    box-shadow: 0 2px 8px rgba(47, 108, 58, 0.1);
-                }
-                
-                .footer strong {
-                    color: #2f6c3a;
-                    font-size: 14px;
-                }
-                .info-box {
-                    background: #e8f4f8;
-                    border: 1px solid #b3d9e6;
-                    border-radius: 5px;
-                    padding: 15px;
-                    margin: 20px 0;
-                }
-                @media print {
-                    body { margin: 15px; }
-                    .year-section { page-break-inside: avoid; }
-                }
-            </style>
-        </head>
-        <body>
-            <div class="container">
-                <div class="logo-section">
-                    <div class="logo-container">
-                        <img src="Img/logo-comercio45.jpeg" alt="Logo Escuela Superior de Comercio Nº 45" class="logo">
-                    </div>
-                    <div class="logo-text">
-                        <h1>Escuela Superior de Comercio Nº 45</h1>
-                        <h2>"Dr. José Roberto González"</h2>
-                    </div>
-                </div>
-                
-                <div class="header">
-                    <div class="career-title">Técnico Superior en Análisis Funcional de Sistemas Informáticos</div>
-                </div>
-
-            <div class="info-box">
-                <strong>Información General:</strong><br>
-                • Duración: 3 años<br>
-                • Modalidad: Presencial<br>
-                • Validez: Nacional<br>
-                • Nivel: Superior No Universitario
-            </div>
-
-            <div class="year-section">
-                <div class="year-title">Primer Año</div>
-                <div class="subjects">
-                    ${materias.primerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                </div>
-            </div>
-
-            <div class="year-section">
-                <div class="year-title">Segundo Año</div>
-                <div class="subjects">
-                    ${materias.segundoAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                </div>
-            </div>
-
-            <div class="year-section">
-                <div class="year-title">Tercer Año</div>
-                <div class="subjects">
-                    ${materias.tercerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                </div>
-            </div>
-
-            <div class="footer">
-                <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
-                <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427261 474</p>
-                <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
-            </div>
-            </div>
-        </body>
-        </html>
-    `;
-
-    // Crear y descargar el archivo
-    const blob = new Blob([folletoHTML], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Folleto_Plan_de_Estudios_Comercio45.html';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    // Mostrar notificación de éxito
-    showNotification('¡Folleto descargado! Abrí el archivo HTML para ver o imprimir el plan de estudios completo.', 'success');
-
-    // Track folleto download
-    if (typeof gtag !== 'undefined') {
-        gtag('event', 'folleto_download', {
-            'content_type': 'folleto_materias',
-            'download_method': 'html_generation'
+    // Función para convertir imagen a base64
+    function convertImageToBase64(imagePath) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                const dataURL = canvas.toDataURL('image/jpeg');
+                resolve(dataURL);
+            };
+            img.onerror = reject;
+            img.src = imagePath;
         });
     }
+
+    // Convertir la imagen del logo a base64
+    convertImageToBase64('Img/logo-comercio45.jpeg')
+        .then(logoBase64 => {
+            // Crear contenido HTML para el folleto
+            const folletoHTML = `
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Folleto - Plan de Estudios</title>
+                    <style>
+                        body { 
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                            margin: 20px; 
+                            line-height: 1.6;
+                            color: #333;
+                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 50%, #e3b800 100%);
+                            min-height: 100vh;
+                        }
+                        
+                        .container {
+                            background: white;
+                            border-radius: 20px;
+                            padding: 30px;
+                            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                            margin: 20px auto;
+                            max-width: 900px;
+                        }
+                        
+                        .logo-section {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding: 25px 0;
+                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%);
+                            border-radius: 15px;
+                            position: relative;
+                            overflow: hidden;
+                        }
+                        
+                        .logo-section::before {
+                            content: '';
+                            position: absolute;
+                            top: -50%;
+                            left: -50%;
+                            width: 200%;
+                            height: 200%;
+                            background: radial-gradient(circle, rgba(227, 184, 0, 0.2) 0%, transparent 70%);
+                            animation: logoShimmer 4s ease-in-out infinite;
+                        }
+                        
+                        @keyframes logoShimmer {
+                            0%, 100% { transform: rotate(0deg) scale(1); }
+                            50% { transform: rotate(180deg) scale(1.1); }
+                        }
+                        
+                        .logo-container {
+                            position: relative;
+                            z-index: 2;
+                            display: inline-block;
+                            padding: 15px;
+                            background: rgba(227, 184, 0, 0.15);
+                            border-radius: 15px;
+                            backdrop-filter: blur(10px);
+                            border: 3px solid rgba(227, 184, 0, 0.5);
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                            margin-bottom: 15px;
+                        }
+                        
+                        .logo {
+                            width: 120px;
+                            height: auto;
+                            border-radius: 10px;
+                            object-fit: contain;
+                            border: 2px solid #e3b800;
+                            box-shadow: 0 0 20px rgba(227, 184, 0, 0.6);
+                            animation: logoPulse 2s ease-in-out infinite alternate;
+                            background: white;
+                            padding: 5px;
+                        }
+                        
+                        @keyframes logoPulse {
+                            0% { box-shadow: 0 0 20px rgba(227, 184, 0, 0.6); }
+                            100% { box-shadow: 0 0 30px rgba(227, 184, 0, 0.9), 0 0 40px rgba(227, 184, 0, 0.4); }
+                        }
+                        
+                        .logo-text {
+                            color: white;
+                            position: relative;
+                            z-index: 2;
+                        }
+                        
+                        .logo-text h1 {
+                            font-size: 2.2em;
+                            margin: 0;
+                            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.9);
+                            font-weight: 900;
+                            color: #ffffff;
+                            letter-spacing: 1px;
+                            text-transform: uppercase;
+                            line-height: 1.2;
+                        }
+                        
+                        .logo-text h2 {
+                            font-size: 1.2em;
+                            margin: 8px 0;
+                            font-style: italic;
+                            opacity: 1;
+                            color: #e3b800;
+                            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+                            font-weight: 600;
+                            letter-spacing: 0.5px;
+                        }
+                        
+                        .header { 
+                            text-align: center; 
+                            margin-bottom: 30px;
+                            border-bottom: 3px solid #2f6c3a;
+                            padding-bottom: 20px;
+                        }
+                        .career-title { 
+                            color: #2f6c3a; 
+                            font-size: 22px; 
+                            font-weight: 900;
+                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+                            letter-spacing: 0.5px;
+                            text-transform: uppercase;
+                        }
+                        .year-section { 
+                            margin: 30px 0; 
+                            page-break-inside: avoid;
+                        }
+                        .year-title { 
+                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%); 
+                            color: white; 
+                            padding: 15px; 
+                            font-size: 20px; 
+                            font-weight: 900;
+                            border-radius: 8px;
+                            text-align: center;
+                            box-shadow: 0 4px 8px rgba(47, 108, 58, 0.3);
+                            border: 2px solid #e3b800;
+                            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                            letter-spacing: 1px;
+                            text-transform: uppercase;
+                        }
+                        .subjects { 
+                            display: grid; 
+                            grid-template-columns: 1fr 1fr; 
+                            gap: 10px; 
+                            margin-top: 15px;
+                        }
+                        .subject { 
+                            padding: 12px 15px; 
+                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%); 
+                            border-left: 4px solid #e3b800;
+                            border-radius: 6px;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                            transition: all 0.3s ease;
+                            border-top: 1px solid #2f6c3a;
+                            font-weight: 600;
+                            color: #2f6c3a;
+                            font-size: 14px;
+                        }
+                        
+                        .subject:hover {
+                            transform: translateX(5px);
+                            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+                            box-shadow: 0 4px 8px rgba(47, 108, 58, 0.2);
+                        }
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 14px;
+                            color: #2f6c3a;
+                            border-top: 2px solid #e3b800;
+                            padding-top: 20px;
+                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+                            border-radius: 8px;
+                            padding: 20px;
+                            box-shadow: 0 2px 8px rgba(47, 108, 58, 0.1);
+                        }
+                        
+                        .footer strong {
+                            color: #2f6c3a;
+                            font-size: 16px;
+                            font-weight: 900;
+                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+                        }
+                        .info-box {
+                            background: #e8f4f8;
+                            border: 1px solid #b3d9e6;
+                            border-radius: 5px;
+                            padding: 15px;
+                            margin: 20px 0;
+                            font-weight: 600;
+                            color: #2f6c3a;
+                        }
+                        @media print {
+                            body { margin: 15px; }
+                            .year-section { page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="logo-section">
+                            <div class="logo-container">
+                                <img src="${logoBase64}" alt="Logo Escuela Superior de Comercio Nº 45" class="logo">
+                            </div>
+                            <div class="logo-text">
+                                <h1>Escuela Superior de Comercio Nº 45</h1>
+                                <h2>"Dr. José Roberto González"</h2>
+                            </div>
+                        </div>
+                        
+                        <div class="header">
+                            <div class="career-title">Técnico Superior en Análisis Funcional de Sistemas Informáticos</div>
+                        </div>
+
+                    <div class="info-box">
+                        <strong>Información General:</strong><br>
+                        • Duración: 3 años<br>
+                        • Modalidad: Presencial, Semipresencial y Libre<br>
+                        • Validez: Nacional<br>
+                        • Nivel: Superior No Universitario
+                    </div>
+
+                    <div class="year-section">
+                        <div class="year-title">Primer Año</div>
+                        <div class="subjects">
+                            ${materias.primerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="year-section">
+                        <div class="year-title">Segundo Año</div>
+                        <div class="subjects">
+                            ${materias.segundoAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="year-section">
+                        <div class="year-title">Tercer Año</div>
+                        <div class="subjects">
+                            ${materias.tercerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="footer">
+                        <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
+                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427261 474</p>
+                        <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
+                    </div>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Crear y descargar el archivo
+            const blob = new Blob([folletoHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Folleto_Plan_de_Estudios_Comercio45.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            // Mostrar notificación de éxito
+            showNotification('¡Folleto descargado! Abrí el archivo HTML para ver o imprimir el plan de estudios completo.', 'success');
+
+            // Track folleto download
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'folleto_download', {
+                    'content_type': 'folleto_materias',
+                    'download_method': 'html_generation'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error al convertir la imagen:', error);
+            showNotification('Error al procesar la imagen del logo. Descargando folleto sin imagen.', 'warning');
+            
+            // Descargar folleto sin imagen como fallback
+            const folletoHTML = `
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Folleto - Plan de Estudios</title>
+                    <style>
+                        body { 
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                            margin: 20px; 
+                            line-height: 1.6;
+                            color: #333;
+                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 50%, #e3b800 100%);
+                            min-height: 100vh;
+                        }
+                        
+                        .container {
+                            background: white;
+                            border-radius: 20px;
+                            padding: 30px;
+                            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                            margin: 20px auto;
+                            max-width: 900px;
+                        }
+                        
+                        .logo-section {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding: 25px 0;
+                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%);
+                            border-radius: 15px;
+                            position: relative;
+                            overflow: hidden;
+                        }
+                        
+                        .logo-text {
+                            color: white;
+                            position: relative;
+                            z-index: 2;
+                        }
+                        
+                        .logo-text h1 {
+                            font-size: 2.2em;
+                            margin: 0;
+                            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.9);
+                            font-weight: 900;
+                            color: #ffffff;
+                            letter-spacing: 1px;
+                            text-transform: uppercase;
+                            line-height: 1.2;
+                        }
+                        
+                        .logo-text h2 {
+                            font-size: 1.2em;
+                            margin: 8px 0;
+                            font-style: italic;
+                            opacity: 1;
+                            color: #e3b800;
+                            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+                            font-weight: 600;
+                            letter-spacing: 0.5px;
+                        }
+                        
+                        .header { 
+                            text-align: center; 
+                            margin-bottom: 30px;
+                            border-bottom: 3px solid #2f6c3a;
+                            padding-bottom: 20px;
+                        }
+                        .career-title { 
+                            color: #e3b800; 
+                            font-size: 20px; 
+                            font-weight: bold;
+                        }
+                        .year-section { 
+                            margin: 30px 0; 
+                            page-break-inside: avoid;
+                        }
+                        .year-title { 
+                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%); 
+                            color: white; 
+                            padding: 15px; 
+                            font-size: 20px; 
+                            font-weight: 900;
+                            border-radius: 8px;
+                            text-align: center;
+                            box-shadow: 0 4px 8px rgba(47, 108, 58, 0.3);
+                            border: 2px solid #e3b800;
+                            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                            letter-spacing: 1px;
+                            text-transform: uppercase;
+                        }
+                        .subjects { 
+                            display: grid; 
+                            grid-template-columns: 1fr 1fr; 
+                            gap: 10px; 
+                            margin-top: 15px;
+                        }
+                        .subject { 
+                            padding: 12px 15px; 
+                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%); 
+                            border-left: 4px solid #e3b800;
+                            border-radius: 6px;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                            transition: all 0.3s ease;
+                            border-top: 1px solid #2f6c3a;
+                        }
+                        
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 14px;
+                            color: #2f6c3a;
+                            border-top: 2px solid #e3b800;
+                            padding-top: 20px;
+                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+                            border-radius: 8px;
+                            padding: 20px;
+                            box-shadow: 0 2px 8px rgba(47, 108, 58, 0.1);
+                        }
+                        
+                        .footer strong {
+                            color: #2f6c3a;
+                            font-size: 16px;
+                            font-weight: 900;
+                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+                        }
+                        .info-box {
+                            background: #e8f4f8;
+                            border: 1px solid #b3d9e6;
+                            border-radius: 5px;
+                            padding: 15px;
+                            margin: 20px 0;
+                        }
+                        @media print {
+                            body { margin: 15px; }
+                            .year-section { page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="logo-section">
+                            <div class="logo-text">
+                                <h1>Escuela Superior de Comercio Nº 45</h1>
+                                <h2>"Dr. José Roberto González"</h2>
+                            </div>
+                        </div>
+                        
+                        <div class="header">
+                            <div class="career-title">Técnico Superior en Análisis Funcional de Sistemas Informáticos</div>
+                        </div>
+
+                    <div class="info-box">
+                        <strong>Información General:</strong><br>
+                        • Duración: 3 años<br>
+                        • Modalidad: Presencial, Semipresencial y Libre<br>
+                        • Validez: Nacional<br>
+                        • Nivel: Superior No Universitario
+                    </div>
+
+                    <div class="year-section">
+                        <div class="year-title">Primer Año</div>
+                        <div class="subjects">
+                            ${materias.primerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="year-section">
+                        <div class="year-title">Segundo Año</div>
+                        <div class="subjects">
+                            ${materias.segundoAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="year-section">
+                        <div class="year-title">Tercer Año</div>
+                        <div class="subjects">
+                            ${materias.tercerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="footer">
+                        <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
+                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427261 474</p>
+                        <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
+                    </div>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([folletoHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Folleto_Plan_de_Estudios_Comercio45.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showNotification('¡Folleto descargado! (Sin imagen del logo)', 'success');
+        });
 }
 
 // ===== PDF VIEWER FUNCTIONALITY =====
