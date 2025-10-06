@@ -1207,7 +1207,7 @@ body {
 /* ===== HERO SECTION ===== */
 .hero-section {
     min-height: 100vh;
-    background: linear-gradient(135deg, #4ade80 0%, #22c55e 25%, #16a34a 50%, #eab308 75%, #fbbf24 100%);
+    background: url('../Img/Fondo.png') center / cover no-repeat;
     position: relative;
     display: flex;
     align-items: center;
