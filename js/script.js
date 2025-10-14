@@ -834,7 +834,7 @@ TERCER AÑO:
 
 CONTACTO:
 Av. Iriondo 3233, San Justo, Santa Fe
-Teléfono: 03498-427261 474
+Teléfono: 03498-427474
 
 1957 – Educación, Formación y Trabajo – 2025
     `.trim();
@@ -1292,7 +1292,7 @@ function downloadMateriasFolleto() {
 
                     <div class="footer">
                         <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
-                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427261 474</p>
+                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427474</p>
                         <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
                     </div>
                     </div>
@@ -1300,27 +1300,66 @@ function downloadMateriasFolleto() {
                 </html>
             `;
 
-            // Crear y descargar el archivo
-            const blob = new Blob([folletoHTML], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'Folleto_Plan_de_Estudios_Comercio45.html';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            // Generar y descargar PDF usando html2pdf con un iframe oculto para asegurar estilos y layout
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.left = '-9999px';
+            iframe.style.top = '-9999px';
+            iframe.style.width = '1px';
+            iframe.style.height = '1px';
+            iframe.style.visibility = 'hidden';
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.srcdoc = folletoHTML;
+            document.body.appendChild(iframe);
 
-            // Mostrar notificación de éxito
-            showNotification('¡Folleto descargado! Abrí el archivo HTML para ver o imprimir el plan de estudios completo.', 'success');
+            iframe.onload = () => {
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
 
-            // Track folleto download
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'folleto_download', {
-                    'content_type': 'folleto_materias',
-                    'download_method': 'html_generation'
+                // Si la librería no está cargada, abortar para evitar PDFs en blanco
+                if (typeof html2pdf === 'undefined') {
+                    document.body.removeChild(iframe);
+                    console.error('html2pdf no está disponible. Verifica la conexión o el CDN.');
+                    showNotification('No se pudo cargar el generador de PDF. Reintenta más tarde.', 'error');
+                    return;
+                }
+
+                // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
+                const width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
+                const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+                iframe.style.width = width + 'px';
+                iframe.style.height = height + 'px';
+
+                const opt = {
+                    margin: [10, 10, 10, 10],
+                    filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, allowTaint: true, windowWidth: width, windowHeight: height },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                const waitFonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+                const imgs = Array.from(doc.images || []);
+                const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+
+                Promise.all([waitFonts, waitImages]).then(() => {
+                    html2pdf().set(opt).from(doc.body).save().then(() => {
+                        document.body.removeChild(iframe);
+                        showNotification('¡Folleto PDF descargado correctamente!', 'success');
+
+                        // Track folleto download
+                        if (typeof gtag !== 'undefined') {
+                            gtag('event', 'folleto_download', {
+                                'content_type': 'folleto_materias',
+                                'download_method': 'pdf_generation'
+                            });
+                        }
+                    }).catch(err => {
+                        document.body.removeChild(iframe);
+                        console.error('Error generando PDF:', err);
+                        showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
+                    });
                 });
-            }
+            };
         })
         .catch(error => {
             console.error('Error al convertir la imagen:', error);
@@ -1512,7 +1551,7 @@ function downloadMateriasFolleto() {
 
                     <div class="footer">
                         <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
-                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427261 474</p>
+                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427474</p>
                         <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
                     </div>
                     </div>
@@ -1520,18 +1559,145 @@ function downloadMateriasFolleto() {
                 </html>
             `;
 
-            const blob = new Blob([folletoHTML], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'Folleto_Plan_de_Estudios_Comercio45.html';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            // Generar y descargar PDF (sin imagen) usando html2pdf con iframe oculto
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.left = '-9999px';
+            iframe.style.top = '-9999px';
+            iframe.style.width = '1px';
+            iframe.style.height = '1px';
+            iframe.style.visibility = 'hidden';
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.srcdoc = folletoHTML;
+            document.body.appendChild(iframe);
 
-            showNotification('¡Folleto descargado! (Sin imagen del logo)', 'success');
+            iframe.onload = () => {
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+                // Si la librería no está cargada, abortar para evitar PDFs en blanco
+                if (typeof html2pdf === 'undefined') {
+                    document.body.removeChild(iframe);
+                    console.error('html2pdf no está disponible. Verifica la conexión o el CDN.');
+                    showNotification('No se pudo cargar el generador de PDF. Reintenta más tarde.', 'error');
+                    return;
+                }
+
+                // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
+                const width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
+                const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+                iframe.style.width = width + 'px';
+                iframe.style.height = height + 'px';
+
+                const opt = {
+                    margin: [10, 10, 10, 10],
+                    filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, allowTaint: true, windowWidth: width, windowHeight: height },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                const waitFonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+                const imgs = Array.from(doc.images || []);
+                const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+
+                Promise.all([waitFonts, waitImages]).then(() => {
+                    html2pdf().set(opt).from(doc.body).save().then(() => {
+                        document.body.removeChild(iframe);
+                        showNotification('¡Folleto PDF (sin imagen) descargado correctamente!', 'success');
+                    }).catch(err => {
+                        document.body.removeChild(iframe);
+                        console.error('Error generando PDF (sin imagen):', err);
+                        showNotification('Ocurrió un error al generar el PDF del folleto (sin imagen).', 'error');
+                    });
+                });
+            };
         });
+}
+
+// ==== Conversión de HTML externo a PDF ====
+function convertExternalHtmlToPdf() {
+    try {
+        const externalHtmlPath = 'Img/Folleto_Plan_de_Estudios_Comercio45.html';
+
+        // Crear un iframe oculto que cargue el HTML externo
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.left = '-9999px';
+        iframe.style.top = '-9999px';
+        iframe.style.width = '1px';
+        iframe.style.height = '1px';
+        // Mantener visible para que html2canvas lo renderice correctamente
+        iframe.style.opacity = '0';
+        iframe.style.pointerEvents = 'none';
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.src = externalHtmlPath;
+        document.body.appendChild(iframe);
+
+        iframe.onload = () => {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+            // Verificar disponibilidad de html2pdf para evitar PDFs en blanco
+            if (typeof html2pdf === 'undefined') {
+                document.body.removeChild(iframe);
+                console.error('html2pdf no está disponible. Verifica la conexión o el CDN.');
+                showNotification('No se pudo cargar el generador de PDF. Reintenta más tarde.', 'error');
+                return;
+            }
+
+            // Asegurar que los recursos relativos se resuelvan correctamente estableciendo <base>
+            const baseTag = doc.querySelector('base');
+            if (!baseTag) {
+                const base = doc.createElement('base');
+                base.href = externalHtmlPath.substring(0, externalHtmlPath.lastIndexOf('/') + 1);
+                doc.head.prepend(base);
+            }
+
+            // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
+            const width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
+            const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+            iframe.style.width = width + 'px';
+            iframe.style.height = height + 'px';
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: true, windowWidth: width, windowHeight: height },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const waitFonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+            const imgs = Array.from(doc.images || []);
+            const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+
+            Promise.all([waitFonts, waitImages]).then(() => {
+                html2pdf().set(opt).from(doc.body).save().then(() => {
+                    document.body.removeChild(iframe);
+                    showNotification('¡Folleto PDF descargado correctamente!', 'success');
+
+                    // Track folleto download
+                    if (typeof gtag !== 'undefined') {
+                        gtag('event', 'folleto_download', {
+                            'content_type': 'folleto_materias',
+                            'download_method': 'external_html'
+                        });
+                    }
+                }).catch(err => {
+                    document.body.removeChild(iframe);
+                    console.error('Error generando PDF:', err);
+                    showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
+                });
+            });
+        };
+
+        iframe.onerror = () => {
+            document.body.removeChild(iframe);
+            showNotification('No se pudo cargar el folleto HTML externo.', 'error');
+        };
+    } catch (e) {
+        console.error('Error preparando la conversión del HTML a PDF:', e);
+        showNotification('Error al preparar la conversión del folleto.', 'error');
+    }
 }
 
 // ===== PDF VIEWER FUNCTIONALITY =====
