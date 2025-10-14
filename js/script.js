@@ -710,203 +710,232 @@ function triggerEasterEgg() {
 
 // ===== UTILITY FUNCTIONS =====
 function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `notification ${type}`;
-    notification.textContent = message;
+    // Remove any existing notifications
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
     
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show`;
     notification.style.cssText = `
         position: fixed;
-        top: 20px;
+        top: 100px;
         right: 20px;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        color: white;
-        font-weight: 600;
-        z-index: 1000;
-        animation: slideInRight 0.3s ease;
-        max-width: 300px;
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 400px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border: none;
+        border-radius: 12px;
+        animation: slideInRight 0.3s ease-out;
     `;
     
-    // Set background color based on type
-    const colors = {
-        success: '#28a745',
-        error: '#dc3545',
-        warning: '#ffc107',
-        info: '#17a2b8'
-    };
+    notification.innerHTML = `
+        <div class="d-flex align-items-center">
+            <div class="me-2">
+                ${type === 'success' ? 
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>' :
+                    type === 'error' ?
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/><line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/></svg>' :
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="12" y1="16" x2="12" y2="12" stroke="currentColor" stroke-width="2"/><line x1="12" y1="8" x2="12.01" y2="8" stroke="currentColor" stroke-width="2"/></svg>'
+                }
+            </div>
+            <div class="flex-grow-1">${message}</div>
+            <button type="button" class="btn-close btn-close-${type === 'success' ? 'white' : ''}" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
     
-    notification.style.backgroundColor = colors[type] || colors.info;
-    
-    // Add animation styles
+    // Add CSS animation
     const style = document.createElement('style');
     style.textContent = `
         @keyframes slideInRight {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOutRight {
-            from { transform: translateX(0); opacity: 1; }
-            to { transform: translateX(100%); opacity: 0; }
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
     `;
     document.head.appendChild(style);
     
+    // Add to page
     document.body.appendChild(notification);
     
-    // Auto remove after 5 seconds
+    // Auto-remove after 5 seconds
     setTimeout(() => {
-        notification.style.animation = 'slideOutRight 0.3s ease';
-        setTimeout(() => {
-            if (document.body.contains(notification)) {
-                document.body.removeChild(notification);
-            }
-            if (document.head.contains(style)) {
-                document.head.removeChild(style);
-            }
-        }, 300);
+        if (notification.parentNode) {
+            notification.classList.add('fade');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 150);
+        }
     }, 5000);
+}
+
+// ===== DIRECT PDF DOWNLOAD FUNCTIONALITY =====
+function downloadPdfDirectly(pdfUrl, title) {
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    // Use the title for a more descriptive filename if possible, or fallback to URL filename
+    // Sanitize title to be a valid filename
+    const sanitizedTitle = title ? title.replace(/[^a-zA-Z0-9_\- ]/g, '').trim() : '';
+    const filename = sanitizedTitle ? `${sanitizedTitle}.pdf` : pdfUrl.split('/').pop();
     
-    // Click to dismiss
-    notification.addEventListener('click', () => {
-        notification.style.animation = 'slideOutRight 0.3s ease';
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Show a notification
+    showNotification(`Descargando: ${filename}`, 'info');
+
+    // Track downloads
+    if (typeof gtag !== 'undefined') {
+        gtag('event', 'pdf_download', {
+            'pdf_url': pdfUrl,
+            'pdf_title': title,
+            'download_method': 'direct'
+        });
+    }
+}
+
+// ===== ENHANCED FORM HANDLING =====
+function initForms() {
+    const contactForm = document.getElementById('contactForm');
+    if (!contactForm) return;
+    
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get form data
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            subject: document.getElementById('subject').value,
+            message: document.getElementById('message').value
+        };
+        
+        // Validate form
+        if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+            showNotification('Por favor, completá todos los campos obligatorios.', 'error');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            showNotification('Por favor, ingresá un email válido.', 'error');
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Enviando...
+        `;
+        submitBtn.disabled = true;
+        
+        // Simulate form submission (replace with actual form handling)
         setTimeout(() => {
-            if (document.body.contains(notification)) {
-                document.body.removeChild(notification);
+            // Reset form
+            contactForm.reset();
+            
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            
+            // Show success message
+            showNotification('¡Mensaje enviado correctamente! Te contactaremos pronto.', 'success');
+            
+            // Track form submission
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'form_submit', {
+                    'form_name': 'contact_form',
+                    'subject': formData.subject
+                });
             }
-        }, 300);
+        }, 2000);
+    });
+    
+    // Real-time validation
+    const inputs = contactForm.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
     });
 }
 
-function downloadBrochure() {
-    // Create a simple PDF-like content for download
-    const brochureContent = `
-ESCUELA SUPERIOR DE COMERCIO Nº 45
-"Dr. José Roberto González"
-
-TÉCNICO SUPERIOR EN ANÁLISIS FUNCIONAL DE SISTEMAS INFORMÁTICOS
-
-Duración: 3 años
-Validez: Nacional
-Resolución: 2120/2016
-
-PERFIL PROFESIONAL:
-- Relevar, analizar y modelar procesos organizacionales
-- Traducir requerimientos funcionales en soluciones informáticas
-- Participar en diseño de software y documentación
-- Actuar como nexo entre áreas técnicas y usuarios
-
-CAMPO LABORAL:
-- Equipos de desarrollo de software
-- Consultoría funcional y organizacional
-- Proyectos de transformación digital
-- Apoyo a PYMEs en herramientas tecnológicas
-
-PLAN DE ESTUDIOS:
-
-PRIMER AÑO:
-- Comunicación
-- Matemática
-- Inglés Técnico I
-- Psicosociología de las Organizaciones
-- Modelos de Negocios
-- Arquitectura del Computador
-- Gestión de Software I
-- Análisis de Sistemas Organizacionales
-
-SEGUNDO AÑO:
-- Problemáticas Socio-Contemporáneas
-- Inglés Técnico II
-- Estadística
-- Innovación y Desarrollo Emprendedor
-- Gestión de Software II
-- Estrategia de Negocios
-- Desarrollo de Sistemas
-- Práctica Profesionalizante I
-
-TERCER AÑO:
-- Ética y Deontología Profesional
-- Inglés Técnico III
-- Evaluación de Proyectos
-- Gestión de la Calidad
-- Práctica Profesionalizante II
-- Proyecto Final Integrador
-
-CONTACTO:
-Av. Iriondo 3233, San Justo, Santa Fe
-Teléfono: 03498-427474
-
-1957 – Educación, Formación y Trabajo – 2025
-    `.trim();
+function validateField(field) {
+    const value = field.value.trim();
+    let isValid = true;
+    let message = '';
     
-    // Create and download file
-    const blob = new Blob([brochureContent], { type: 'text/plain;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Comercio45-Folleto-Informativo.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
-    
-    showNotification('¡Folleto descargado correctamente!', 'success');
-}
-
-// ===== PERFORMANCE OPTIMIZATIONS =====
-function throttle(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
-
-function debounce(func, wait, immediate) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            timeout = null;
-            if (!immediate) func(...args);
-        };
-        const callNow = immediate && !timeout;
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-        if (callNow) func(...args);
-    };
-}
-
-// Optimize scroll events
-window.addEventListener('scroll', throttle(() => {
-    updateActiveNavLink();
-}, 100));
-
-// ===== ACCESSIBILITY ENHANCEMENTS =====
-document.addEventListener('keydown', (e) => {
-    // Escape key to close modals
-    if (e.key === 'Escape') {
-        const modals = document.querySelectorAll('.easter-egg-modal');
-        modals.forEach(modal => {
-            if (window.closeEasterEgg) {
-                window.closeEasterEgg();
-            }
-        });
+    if (field.hasAttribute('required') && !value) {
+        isValid = false;
+        message = 'Este campo es obligatorio';
+    } else if (field.type === 'email' && value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+            isValid = false;
+            message = 'Ingresá un email válido';
+        }
     }
     
-    // Tab navigation enhancement
-    if (e.key === 'Tab') {
-        document.body.classList.add('keyboard-navigation');
+    // Remove existing feedback
+    const existingFeedback = field.parentNode.querySelector('.invalid-feedback');
+    if (existingFeedback) {
+        existingFeedback.remove();
     }
+    
+    if (isValid) {
+        field.classList.remove('is-invalid');
+        field.classList.add('is-valid');
+    } else {
+        field.classList.remove('is-valid');
+        field.classList.add('is-invalid');
+        
+        const feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback';
+        feedback.textContent = message;
+        field.parentNode.appendChild(feedback);
+    }
+}
+
+// ===== ERROR HANDLING =====
+window.addEventListener('error', (e) => {
+    console.error('Error occurred:', e.error);
+    // In production, you might want to send this to a logging service
 });
 
-// Remove keyboard navigation class on mouse use
-document.addEventListener('mousedown', () => {
-    document.body.classList.remove('keyboard-navigation');
-});
+// ===== ANALYTICS AND PERFORMANCE =====
+if ('performance' in window) {
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const perfData = performance.getEntriesByType('navigation')[0];
+            console.log('Page load time:', perfData.loadEventEnd - perfData.loadEventStart, 'ms');
+        }, 0);
+    });
+}
+
+// ===== INITIALIZE WHEN DOM IS READY =====
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('Escuela Superior de Comercio Nº 45 - Website Loaded Successfully! 🎓');
+    });
+} else {
+    console.log('Escuela Superior de Comercio Nº 45 - Website Loaded Successfully! 🎓');
+}
 
 // ===== DOCUMENTS FUNCTIONALITY =====
 function initDocumentsDropdown() {
@@ -1622,8 +1651,9 @@ function convertExternalHtmlToPdf() {
         // Crear un iframe oculto que cargue el HTML externo
         const iframe = document.createElement('iframe');
         iframe.style.position = 'fixed';
-        iframe.style.left = '-9999px';
-        iframe.style.top = '-9999px';
+        // Mantener el iframe dentro del viewport para evitar capturas en blanco
+        iframe.style.left = '0';
+        iframe.style.top = '0';
         iframe.style.width = '1px';
         iframe.style.height = '1px';
         // Mantener visible para que html2canvas lo renderice correctamente
@@ -1632,6 +1662,9 @@ function convertExternalHtmlToPdf() {
         iframe.setAttribute('aria-hidden', 'true');
         iframe.src = externalHtmlPath;
         document.body.appendChild(iframe);
+
+        // Avisar que comenzó la generación
+        try { showNotification('Generando PDF del folleto...', 'info'); } catch (_) {}
 
         iframe.onload = () => {
             const doc = iframe.contentDocument || iframe.contentWindow.document;
@@ -1644,17 +1677,25 @@ function convertExternalHtmlToPdf() {
                 return;
             }
 
-            // Asegurar que los recursos relativos se resuelvan correctamente estableciendo <base>
-            const baseTag = doc.querySelector('base');
+            // Asegurar que los recursos relativos se resuelvan correctamente estableciendo <base> absoluto
+            // Usar URL absoluta evita que se resuelva como "Img/Img/" al estar dentro de /Img/
+            const externalUrl = new URL(externalHtmlPath, window.location.href);
+            const absoluteBaseHref = externalUrl.href.substring(0, externalUrl.href.lastIndexOf('/') + 1);
+            let baseTag = doc.querySelector('base');
             if (!baseTag) {
-                const base = doc.createElement('base');
-                base.href = externalHtmlPath.substring(0, externalHtmlPath.lastIndexOf('/') + 1);
-                doc.head.prepend(base);
+                baseTag = doc.createElement('base');
+                doc.head.prepend(baseTag);
             }
+            baseTag.href = absoluteBaseHref;
 
             // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
-            const width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
-            const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+            let width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth, doc.documentElement.clientWidth);
+            let height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, doc.documentElement.clientHeight);
+            if (!width || !height) {
+                // Fallback de seguridad si las dimensiones no se calcularon
+                width = 1024;
+                height = 1448; // aprox A4 @ 96dpi
+            }
             iframe.style.width = width + 'px';
             iframe.style.height = height + 'px';
 
@@ -1662,7 +1703,14 @@ function convertExternalHtmlToPdf() {
                 margin: [10, 10, 10, 10],
                 filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, allowTaint: true, windowWidth: width, windowHeight: height },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    windowWidth: width,
+                    windowHeight: height,
+                    backgroundColor: '#ffffff'
+                },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
@@ -1671,33 +1719,129 @@ function convertExternalHtmlToPdf() {
             const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
 
             Promise.all([waitFonts, waitImages]).then(() => {
-                html2pdf().set(opt).from(doc.body).save().then(() => {
-                    document.body.removeChild(iframe);
-                    showNotification('¡Folleto PDF descargado correctamente!', 'success');
+                // Esperar un frame para asegurar layout estable antes de capturar
+                requestAnimationFrame(() => {
+                    html2pdf().set(opt).from(doc.documentElement).save().then(() => {
+                        document.body.removeChild(iframe);
+                        showNotification('¡Folleto PDF descargado correctamente!', 'success');
 
-                    // Track folleto download
-                    if (typeof gtag !== 'undefined') {
-                        gtag('event', 'folleto_download', {
-                            'content_type': 'folleto_materias',
-                            'download_method': 'external_html'
-                        });
-                    }
-                }).catch(err => {
-                    document.body.removeChild(iframe);
-                    console.error('Error generando PDF:', err);
-                    showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
+                        // Track folleto download
+                        if (typeof gtag !== 'undefined') {
+                            gtag('event', 'folleto_download', {
+                                'content_type': 'folleto_materias',
+                                'download_method': 'external_html'
+                            });
+                        }
+                    }).catch(err => {
+                        document.body.removeChild(iframe);
+                        console.error('Error generando PDF:', err);
+                        // Fallback: intentar vía fetch si falla la captura del iframe
+                        try {
+                            convertExternalHtmlToPdfViaFetch();
+                        } catch (e) {
+                            showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
+                        }
+                    });
                 });
             });
         };
 
         iframe.onerror = () => {
             document.body.removeChild(iframe);
-            showNotification('No se pudo cargar el folleto HTML externo.', 'error');
+            // Fallback inmediato al no poder cargar el HTML externo en iframe
+            try {
+                convertExternalHtmlToPdfViaFetch();
+            } catch (e) {
+                showNotification('No se pudo cargar el folleto HTML externo.', 'error');
+            }
         };
     } catch (e) {
         console.error('Error preparando la conversión del HTML a PDF:', e);
         showNotification('Error al preparar la conversión del folleto.', 'error');
     }
+}
+
+// Fallback: convertir HTML externo a PDF vía fetch y render en contenedor temporal
+function convertExternalHtmlToPdfViaFetch() {
+    const externalHtmlPath = 'Img/Folleto_Plan_de_Estudios_Comercio45.html';
+    const externalUrl = new URL(externalHtmlPath, window.location.href);
+    const absoluteBaseHref = externalUrl.href.substring(0, externalUrl.href.lastIndexOf('/') + 1);
+
+    fetch(externalHtmlPath, { cache: 'no-cache' })
+        .then(resp => resp.text())
+        .then(htmlText => {
+            const parser = new DOMParser();
+            const parsed = parser.parseFromString(htmlText, 'text/html');
+
+            const container = document.createElement('div');
+            container.style.position = 'absolute';
+            container.style.left = '0';
+            container.style.top = '0';
+            container.style.opacity = '0';
+            container.style.pointerEvents = 'none';
+            container.style.zIndex = '-1';
+
+            // Inyectar estilos y cuerpo del HTML
+            const shadow = document.createElement('div');
+            shadow.innerHTML = (parsed.head ? parsed.head.innerHTML : '') + (parsed.body ? parsed.body.innerHTML : htmlText);
+            container.appendChild(shadow);
+            document.body.appendChild(container);
+
+            // Reescribir rutas relativas de imágenes a absolutas
+            Array.from(container.querySelectorAll('img[src]')).forEach(img => {
+                try {
+                    const src = img.getAttribute('src');
+                    const url = new URL(src, absoluteBaseHref);
+                    img.src = url.href;
+                } catch (_) {}
+            });
+
+            // Medir dimensiones para html2canvas
+            const width = Math.max(container.scrollWidth, container.clientWidth, document.documentElement.clientWidth);
+            const height = Math.max(container.scrollHeight, container.clientHeight, document.documentElement.clientHeight);
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    windowWidth: width,
+                    windowHeight: height,
+                    backgroundColor: '#ffffff'
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const waitFonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+            const imgs = Array.from(container.querySelectorAll('img'));
+            const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));            
+
+            Promise.all([waitFonts, waitImages]).then(() => {
+                requestAnimationFrame(() => {
+                    html2pdf().set(opt).from(container).save().then(() => {
+                        document.body.removeChild(container);
+                        showNotification('¡Folleto PDF descargado correctamente!', 'success');
+                        if (typeof gtag !== 'undefined') {
+                            gtag('event', 'folleto_download', {
+                                'content_type': 'folleto_materias',
+                                'download_method': 'external_html_fetch'
+                            });
+                        }
+                    }).catch(err => {
+                        document.body.removeChild(container);
+                        console.error('Error generando PDF (fallback):', err);
+                        showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
+                    });
+                });
+            });
+        })
+        .catch(err => {
+            console.error('No se pudo obtener el HTML externo vía fetch:', err);
+            showNotification('No se pudo obtener el folleto para convertir a PDF.', 'error');
+        });
 }
 
 // ===== PDF VIEWER FUNCTIONALITY =====
@@ -1749,7 +1893,8 @@ function hidePdfLoading() {
 function downloadCurrentPdf() {
     if (currentPdfUrl) {
         const link = document.createElement('a');
-        link.href = currentPdfUrl;
+        // Manejar espacios y caracteres especiales en la URL
+        link.href = encodeURI(currentPdfUrl);
         link.download = currentPdfUrl.split('/').pop();
         document.body.appendChild(link);
         link.click();
@@ -1786,75 +1931,8 @@ function downloadBrochure() {
 }
 
 // ===== NOTIFICATION SYSTEM =====
-function showNotification(message, type = 'info') {
-    // Remove any existing notifications
-    const existingNotification = document.querySelector('.notification');
-    if (existingNotification) {
-        existingNotification.remove();
-    }
-    
-    // Create notification element
-    const notification = document.createElement('div');
-    notification.className = `notification alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show`;
-    notification.style.cssText = `
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        z-index: 9999;
-        min-width: 300px;
-        max-width: 400px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        border: none;
-        border-radius: 12px;
-        animation: slideInRight 0.3s ease-out;
-    `;
-    
-    notification.innerHTML = `
-        <div class="d-flex align-items-center">
-            <div class="me-2">
-                ${type === 'success' ? 
-                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>' :
-                    type === 'error' ?
-                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/><line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/></svg>' :
-                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="12" y1="16" x2="12" y2="12" stroke="currentColor" stroke-width="2"/><line x1="12" y1="8" x2="12.01" y2="8" stroke="currentColor" stroke-width="2"/></svg>'
-                }
-            </div>
-            <div class="flex-grow-1">${message}</div>
-            <button type="button" class="btn-close btn-close-${type === 'success' ? 'white' : ''}" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    `;
-    
-    // Add CSS animation
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInRight {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-    `;
-    document.head.appendChild(style);
-    
-    // Add to page
-    document.body.appendChild(notification);
-    
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-        if (notification.parentNode) {
-            notification.classList.add('fade');
-            setTimeout(() => {
-                if (notification.parentNode) {
-                    notification.remove();
-                }
-            }, 150);
-        }
-    }, 5000);
-}
+// (This function is already defined above, keeping it here for completeness if it were separate)
+// function showNotification(message, type = 'info') { ... }
 
 // ===== ENHANCED FORM HANDLING =====
 function initForms() {
