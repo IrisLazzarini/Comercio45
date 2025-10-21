@@ -934,1133 +934,288 @@ if (document.readyState === 'loading') {
         console.log('Escuela Superior de Comercio Nº 45 - Website Loaded Successfully! 🎓');
     });
 } else {
-    console.log('Escuela Superior de Comercio Nº 45 - Website Loaded Successfully! 🎓');
 }
-
-// ===== DOCUMENTS FUNCTIONALITY =====
-function initDocumentsDropdown() {
-    const documentsDropdown = document.getElementById('resolutionDropdown');
-    const documentsMenu = document.querySelector('.dropdown-menu-documents');
-    const documentItems = document.querySelectorAll('.document-item');
+// ===== CAMPUS VIRTUAL FUNCTIONALITY =====
+function showCampusVirtual() {
+    showNotification('El campus virtual estará disponible próximamente. ¡Mantente atento a las novedades!', 'info');
     
-    if (!documentsDropdown || !documentsMenu) return;
-    
-    // Add click tracking for documents
-    documentItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            const documentTitle = this.querySelector('.document-title').textContent;
-            console.log(`Document accessed: ${documentTitle}`);
-            
-            // Add visual feedback
-            this.style.background = 'linear-gradient(135deg, rgba(47, 108, 58, 0.1), rgba(227, 184, 0, 0.1))';
-            setTimeout(() => {
-                this.style.background = '';
-            }, 300);
-            
-            // Optional: Track document downloads
+    // Track campus virtual clicks
             if (typeof gtag !== 'undefined') {
-                gtag('event', 'document_download', {
-                    'document_title': documentTitle,
-                    'document_url': this.href
-                });
-            }
+        gtag('event', 'campus_virtual_click', {
+            'content_type': 'campus_virtual',
+            'status': 'coming_soon'
         });
-        
-        // Add hover sound effect (optional)
-        item.addEventListener('mouseenter', function() {
-            // You can add a subtle sound effect here if desired
-            this.style.transform = 'translateX(5px) scale(1.02)';
-        });
-        
-        item.addEventListener('mouseleave', function() {
-            this.style.transform = '';
-        });
-    });
+    }
+}
+
+// ===== PLAN DE ESTUDIOS PDF DOWNLOAD =====
+function downloadPlanEstudiosPDF() {
+    // Get the button and add loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
     
-    // Improve dropdown positioning on mobile
-    if (window.innerWidth <= 768) {
-        documentsDropdown.addEventListener('click', function() {
-            setTimeout(() => {
-                const rect = this.getBoundingClientRect();
-                const dropdown = this.nextElementSibling;
-                
-                if (dropdown && dropdown.classList.contains('show')) {
-                    // Ensure dropdown is visible on mobile
-                    const viewportHeight = window.innerHeight;
-                    const dropdownHeight = dropdown.offsetHeight;
-                    
-                    if (rect.bottom + dropdownHeight > viewportHeight) {
-                        dropdown.style.top = 'auto';
-                        dropdown.style.bottom = '100%';
-                        dropdown.style.marginBottom = '0.5rem';
-                    }
-                }
-            }, 10);
-        });
-    }
-}
-
-// ===== PLAN DE ESTUDIOS FUNCTIONALITY =====
-function showPlanDeEstudios() {
-    const modal = new bootstrap.Modal(document.getElementById('planEstudiosModal'));
-    modal.show();
+    // Add loading state
+    button.classList.add('loading');
+    button.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2"><path d="M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15" stroke="currentColor" stroke-width="2"/><polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2"/><line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2"/></svg>Generando PDF...';
     
-    // Track plan de estudios views
-    if (typeof gtag !== 'undefined') {
-        gtag('event', 'plan_estudios_view', {
-            'content_type': 'plan_estudios',
-            'content_id': 'plan_completo'
-        });
-    }
-}
-
-function downloadMateriasFolleto() {
-    // Generar un folleto específico de las materias
-    const materias = {
-        primerAño: [
-            'Comunicación',
-            'Unidad de Definición Institucional I',
-            'Matemática',
-            'Inglés Técnico I',
-            'Psicosociología de las Organizaciones',
-            'Modelos de Negocios',
-            'Arquitectura de las Computadoras',
-            'Gestión de Software I',
-            'Análisis de Sistemas Organizacionales'
-        ],
-        segundoAño: [
-            'Problemáticas Socio Contemporáneas',
-            'Unidad de Definición Institucional II',
-            'Inglés Técnico II',
-            'Estadística',
-            'Innovación y Desarrollo Emprendedor',
-            'Gestión de Software II',
-            'Estrategias de Negocios',
-            'Desarrollo de Sistemas',
-            'Práctica Profesionalizante I'
-        ],
-        tercerAño: [
-            'Ética y Responsabilidad Social',
-            'Derecho y Legislación Laboral',
-            'Redes y Comunicaciones',
-            'Seguridad de los Sistemas',
-            'Bases de Datos',
-            'Sistema de Información Organizacional',
-            'Desarrollo de Sistemas Web',
-            'Práctica Profesionalizante II'
-        ]
-    };
-
-    // Función para convertir imagen a base64
-    function convertImageToBase64(imagePath) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = 'Anonymous';
-            img.onload = function() {
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx.drawImage(img, 0, 0);
-                const dataURL = canvas.toDataURL('image/jpeg');
-                resolve(dataURL);
-            };
-            img.onerror = reject;
-            img.src = imagePath;
-        });
-    }
-
-    // Convertir la imagen del logo a base64
-    convertImageToBase64('Img/logo-comercio45.jpeg')
-        .then(logoBase64 => {
-            // Crear contenido HTML para el folleto
-            const folletoHTML = `
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>Folleto - Plan de Estudios</title>
-                    <style>
-                        body { 
-                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-                            margin: 20px; 
-                            line-height: 1.6;
-                            color: #333;
-                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 50%, #e3b800 100%);
-                            min-height: 100vh;
-                        }
-                        
-                        .container {
-                            background: white;
-                            border-radius: 20px;
-                            padding: 30px;
-                            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-                            margin: 20px auto;
-                            max-width: 900px;
-                        }
-                        
-                        .logo-section {
-                            text-align: center;
-                            margin-bottom: 30px;
-                            padding: 25px 0;
-                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%);
-                            border-radius: 15px;
-                            position: relative;
-                            overflow: hidden;
-                        }
-                        
-                        .logo-section::before {
-                            content: '';
-                            position: absolute;
-                            top: -50%;
-                            left: -50%;
-                            width: 200%;
-                            height: 200%;
-                            background: radial-gradient(circle, rgba(227, 184, 0, 0.2) 0%, transparent 70%);
-                            animation: logoShimmer 4s ease-in-out infinite;
-                        }
-                        
-                        @keyframes logoShimmer {
-                            0%, 100% { transform: rotate(0deg) scale(1); }
-                            50% { transform: rotate(180deg) scale(1.1); }
-                        }
-                        
-                        .logo-container {
-                            position: relative;
-                            z-index: 2;
-                            display: inline-block;
-                            padding: 15px;
-                            background: rgba(227, 184, 0, 0.15);
-                            border-radius: 15px;
-                            backdrop-filter: blur(10px);
-                            border: 3px solid rgba(227, 184, 0, 0.5);
-                            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-                            margin-bottom: 15px;
-                        }
-                        
-                        .logo {
-                            width: 120px;
-                            height: auto;
-                            border-radius: 10px;
-                            object-fit: contain;
-                            border: 2px solid #e3b800;
-                            box-shadow: 0 0 20px rgba(227, 184, 0, 0.6);
-                            animation: logoPulse 2s ease-in-out infinite alternate;
-                            background: white;
-                            padding: 5px;
-                        }
-                        
-                        @keyframes logoPulse {
-                            0% { box-shadow: 0 0 20px rgba(227, 184, 0, 0.6); }
-                            100% { box-shadow: 0 0 30px rgba(227, 184, 0, 0.9), 0 0 40px rgba(227, 184, 0, 0.4); }
-                        }
-                        
-                        .logo-text {
-                            color: white;
-                            position: relative;
-                            z-index: 2;
-                        }
-                        
-                        .logo-text h1 {
-                            font-size: 2.2em;
-                            margin: 0;
-                            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.9);
-                            font-weight: 900;
-                            color: #ffffff;
-                            letter-spacing: 1px;
-                            text-transform: uppercase;
-                            line-height: 1.2;
-                        }
-                        
-                        .logo-text h2 {
-                            font-size: 1.2em;
-                            margin: 8px 0;
-                            font-style: italic;
-                            opacity: 1;
-                            color: #e3b800;
-                            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
-                            font-weight: 600;
-                            letter-spacing: 0.5px;
-                        }
-                        
-                        .header { 
-                            text-align: center; 
-                            margin-bottom: 30px;
-                            border-bottom: 3px solid #2f6c3a;
-                            padding-bottom: 20px;
-                        }
-                        .career-title { 
-                            color: #2f6c3a; 
-                            font-size: 22px; 
-                            font-weight: 900;
-                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-                            letter-spacing: 0.5px;
-                            text-transform: uppercase;
-                        }
-                        .year-section { 
-                            margin: 30px 0; 
-                            page-break-inside: avoid;
-                        }
-                        .year-title { 
-                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%); 
-                            color: white; 
-                            padding: 15px; 
-                            font-size: 20px; 
-                            font-weight: 900;
-                            border-radius: 8px;
-                            text-align: center;
-                            box-shadow: 0 4px 8px rgba(47, 108, 58, 0.3);
-                            border: 2px solid #e3b800;
-                            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-                            letter-spacing: 1px;
-                            text-transform: uppercase;
-                        }
-                        .subjects { 
-                            display: grid; 
-                            grid-template-columns: 1fr 1fr; 
-                            gap: 10px; 
-                            margin-top: 15px;
-                        }
-                        .subject { 
-                            padding: 12px 15px; 
-                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%); 
-                            border-left: 4px solid #e3b800;
-                            border-radius: 6px;
-                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                            transition: all 0.3s ease;
-                            border-top: 1px solid #2f6c3a;
-                            font-weight: 600;
-                            color: #2f6c3a;
-                            font-size: 14px;
-                        }
-                        
-                        .subject:hover {
-                            transform: translateX(5px);
-                            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
-                            box-shadow: 0 4px 8px rgba(47, 108, 58, 0.2);
-                        }
-                        .footer {
-                            margin-top: 40px;
-                            text-align: center;
-                            font-size: 14px;
-                            color: #2f6c3a;
-                            border-top: 2px solid #e3b800;
-                            padding-top: 20px;
-                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
-                            border-radius: 8px;
-                            padding: 20px;
-                            box-shadow: 0 2px 8px rgba(47, 108, 58, 0.1);
-                        }
-                        
-                        .footer strong {
-                            color: #2f6c3a;
-                            font-size: 16px;
-                            font-weight: 900;
-                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-                        }
-                        .info-box {
-                            background: #e8f4f8;
-                            border: 1px solid #b3d9e6;
-                            border-radius: 5px;
-                            padding: 15px;
-                            margin: 20px 0;
-                            font-weight: 600;
-                            color: #2f6c3a;
-                        }
-                        @media print {
-                            body { margin: 15px; }
-                            .year-section { page-break-inside: avoid; }
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="container">
-                        <div class="logo-section">
-                            <div class="logo-container">
-                                <img src="${logoBase64}" alt="Logo Escuela Superior de Comercio Nº 45" class="logo">
-                            </div>
-                            <div class="logo-text">
-                                <h1>Escuela Superior de Comercio Nº 45</h1>
-                                <h2>"Dr. José Roberto González"</h2>
-                            </div>
-                        </div>
-                        
-                        <div class="header">
-                            <div class="career-title">Técnico Superior en Análisis Funcional de Sistemas Informáticos</div>
-                        </div>
-
-                    <div class="info-box">
-                        <strong>Información General:</strong><br>
-                        • Duración: 3 años<br>
-                        • Modalidad: Presencial, Semipresencial y Libre<br>
-                        • Validez: Nacional<br>
-                        • Nivel: Superior No Universitario
-                    </div>
-
-                    <div class="year-section">
-                        <div class="year-title">Primer Año</div>
-                        <div class="subjects">
-                            ${materias.primerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                        </div>
-                    </div>
-
-                    <div class="year-section">
-                        <div class="year-title">Segundo Año</div>
-                        <div class="subjects">
-                            ${materias.segundoAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                        </div>
-                    </div>
-
-                    <div class="year-section">
-                        <div class="year-title">Tercer Año</div>
-                        <div class="subjects">
-                            ${materias.tercerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                        </div>
-                    </div>
-
-                    <div class="footer">
-                        <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
-                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427474</p>
-                        <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
-                    </div>
-                    </div>
-                </body>
-                </html>
-            `;
-
-            // Generar y descargar PDF usando html2pdf con un iframe oculto para asegurar estilos y layout
-            const iframe = document.createElement('iframe');
-            iframe.style.position = 'fixed';
-            iframe.style.left = '-9999px';
-            iframe.style.top = '-9999px';
-            iframe.style.width = '1px';
-            iframe.style.height = '1px';
-            iframe.style.visibility = 'hidden';
-            iframe.setAttribute('aria-hidden', 'true');
-            iframe.srcdoc = folletoHTML;
-            document.body.appendChild(iframe);
-
-            iframe.onload = () => {
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-
-                // Si la librería no está cargada, abortar para evitar PDFs en blanco
-                if (typeof html2pdf === 'undefined') {
-                    document.body.removeChild(iframe);
-                    console.error('html2pdf no está disponible. Verifica la conexión o el CDN.');
-                    showNotification('No se pudo cargar el generador de PDF. Reintenta más tarde.', 'error');
-                    return;
-                }
-
-                // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
-                const width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
-                const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
-                iframe.style.width = width + 'px';
-                iframe.style.height = height + 'px';
-
-                const opt = {
-                    margin: [10, 10, 10, 10],
-                    filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, allowTaint: true, windowWidth: width, windowHeight: height },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                };
-
-                const waitFonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
-                const imgs = Array.from(doc.images || []);
-                const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
-
-                Promise.all([waitFonts, waitImages]).then(() => {
-                    html2pdf().set(opt).from(doc.body).save().then(() => {
-                        document.body.removeChild(iframe);
-                        showNotification('¡Folleto PDF descargado correctamente!', 'success');
-
-                        // Track folleto download
-                        if (typeof gtag !== 'undefined') {
-                            gtag('event', 'folleto_download', {
-                                'content_type': 'folleto_materias',
-                                'download_method': 'pdf_generation'
-                            });
-                        }
-                    }).catch(err => {
-                        document.body.removeChild(iframe);
-                        console.error('Error generando PDF:', err);
-                        showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
-                    });
-                });
-            };
-        })
-        .catch(error => {
-            console.error('Error al convertir la imagen:', error);
-            showNotification('Error al procesar la imagen del logo. Descargando folleto sin imagen.', 'warning');
-            
-            // Descargar folleto sin imagen como fallback
-            const folletoHTML = `
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>Folleto - Plan de Estudios</title>
-                    <style>
-                        body { 
-                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-                            margin: 20px; 
-                            line-height: 1.6;
-                            color: #333;
-                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 50%, #e3b800 100%);
-                            min-height: 100vh;
-                        }
-                        
-                        .container {
-                            background: white;
-                            border-radius: 20px;
-                            padding: 30px;
-                            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-                            margin: 20px auto;
-                            max-width: 900px;
-                        }
-                        
-                        .logo-section {
-                            text-align: center;
-                            margin-bottom: 30px;
-                            padding: 25px 0;
-                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%);
-                            border-radius: 15px;
-                            position: relative;
-                            overflow: hidden;
-                        }
-                        
-                        .logo-text {
-                            color: white;
-                            position: relative;
-                            z-index: 2;
-                        }
-                        
-                        .logo-text h1 {
-                            font-size: 2.2em;
-                            margin: 0;
-                            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.9);
-                            font-weight: 900;
-                            color: #ffffff;
-                            letter-spacing: 1px;
-                            text-transform: uppercase;
-                            line-height: 1.2;
-                        }
-                        
-                        .logo-text h2 {
-                            font-size: 1.2em;
-                            margin: 8px 0;
-                            font-style: italic;
-                            opacity: 1;
-                            color: #e3b800;
-                            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
-                            font-weight: 600;
-                            letter-spacing: 0.5px;
-                        }
-                        
-                        .header { 
-                            text-align: center; 
-                            margin-bottom: 30px;
-                            border-bottom: 3px solid #2f6c3a;
-                            padding-bottom: 20px;
-                        }
-                        .career-title { 
-                            color: #e3b800; 
-                            font-size: 20px; 
-                            font-weight: bold;
-                        }
-                        .year-section { 
-                            margin: 30px 0; 
-                            page-break-inside: avoid;
-                        }
-                        .year-title { 
-                            background: linear-gradient(135deg, #2f6c3a 0%, #4CAF50 100%); 
-                            color: white; 
-                            padding: 15px; 
-                            font-size: 20px; 
-                            font-weight: 900;
-                            border-radius: 8px;
-                            text-align: center;
-                            box-shadow: 0 4px 8px rgba(47, 108, 58, 0.3);
-                            border: 2px solid #e3b800;
-                            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-                            letter-spacing: 1px;
-                            text-transform: uppercase;
-                        }
-                        .subjects { 
-                            display: grid; 
-                            grid-template-columns: 1fr 1fr; 
-                            gap: 10px; 
-                            margin-top: 15px;
-                        }
-                        .subject { 
-                            padding: 12px 15px; 
-                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%); 
-                            border-left: 4px solid #e3b800;
-                            border-radius: 6px;
-                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                            transition: all 0.3s ease;
-                            border-top: 1px solid #2f6c3a;
-                        }
-                        
-                        .footer {
-                            margin-top: 40px;
-                            text-align: center;
-                            font-size: 14px;
-                            color: #2f6c3a;
-                            border-top: 2px solid #e3b800;
-                            padding-top: 20px;
-                            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
-                            border-radius: 8px;
-                            padding: 20px;
-                            box-shadow: 0 2px 8px rgba(47, 108, 58, 0.1);
-                        }
-                        
-                        .footer strong {
-                            color: #2f6c3a;
-                            font-size: 16px;
-                            font-weight: 900;
-                            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-                        }
-                        .info-box {
-                            background: #e8f4f8;
-                            border: 1px solid #b3d9e6;
-                            border-radius: 5px;
-                            padding: 15px;
-                            margin: 20px 0;
-                        }
-                        @media print {
-                            body { margin: 15px; }
-                            .year-section { page-break-inside: avoid; }
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="container">
-                        <div class="logo-section">
-                            <div class="logo-text">
-                                <h1>Escuela Superior de Comercio Nº 45</h1>
-                                <h2>"Dr. José Roberto González"</h2>
-                            </div>
-                        </div>
-                        
-                        <div class="header">
-                            <div class="career-title">Técnico Superior en Análisis Funcional de Sistemas Informáticos</div>
-                        </div>
-
-                    <div class="info-box">
-                        <strong>Información General:</strong><br>
-                        • Duración: 3 años<br>
-                        • Modalidad: Presencial, Semipresencial y Libre<br>
-                        • Validez: Nacional<br>
-                        • Nivel: Superior No Universitario
-                    </div>
-
-                    <div class="year-section">
-                        <div class="year-title">Primer Año</div>
-                        <div class="subjects">
-                            ${materias.primerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                        </div>
-                    </div>
-
-                    <div class="year-section">
-                        <div class="year-title">Segundo Año</div>
-                        <div class="subjects">
-                            ${materias.segundoAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                        </div>
-                    </div>
-
-                    <div class="year-section">
-                        <div class="year-title">Tercer Año</div>
-                        <div class="subjects">
-                            ${materias.tercerAño.map(materia => `<div class="subject">• ${materia}</div>`).join('')}
-                        </div>
-                    </div>
-
-                    <div class="footer">
-                        <p><strong>Escuela Superior de Comercio Nº 45 - "Dr. José Roberto González"</strong></p>
-                        <p>Av. Iriondo 3233, San Justo, Santa Fe | Tel: 03498-427474</p>
-                        <p>Generado el ${new Date().toLocaleDateString('es-AR')}</p>
-                    </div>
-                    </div>
-                </body>
-                </html>
-            `;
-
-            // Generar y descargar PDF (sin imagen) usando html2pdf con iframe oculto
-            const iframe = document.createElement('iframe');
-            iframe.style.position = 'fixed';
-            iframe.style.left = '-9999px';
-            iframe.style.top = '-9999px';
-            iframe.style.width = '1px';
-            iframe.style.height = '1px';
-            iframe.style.visibility = 'hidden';
-            iframe.setAttribute('aria-hidden', 'true');
-            iframe.srcdoc = folletoHTML;
-            document.body.appendChild(iframe);
-
-            iframe.onload = () => {
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-
-                // Si la librería no está cargada, abortar para evitar PDFs en blanco
-                if (typeof html2pdf === 'undefined') {
-                    document.body.removeChild(iframe);
-                    console.error('html2pdf no está disponible. Verifica la conexión o el CDN.');
-                    showNotification('No se pudo cargar el generador de PDF. Reintenta más tarde.', 'error');
-                    return;
-                }
-
-                // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
-                const width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth);
-                const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
-                iframe.style.width = width + 'px';
-                iframe.style.height = height + 'px';
-
-                const opt = {
-                    margin: [10, 10, 10, 10],
-                    filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, allowTaint: true, windowWidth: width, windowHeight: height },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                };
-
-                const waitFonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
-                const imgs = Array.from(doc.images || []);
-                const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
-
-                Promise.all([waitFonts, waitImages]).then(() => {
-                    html2pdf().set(opt).from(doc.body).save().then(() => {
-                        document.body.removeChild(iframe);
-                        showNotification('¡Folleto PDF (sin imagen) descargado correctamente!', 'success');
-                    }).catch(err => {
-                        document.body.removeChild(iframe);
-                        console.error('Error generando PDF (sin imagen):', err);
-                        showNotification('Ocurrió un error al generar el PDF del folleto (sin imagen).', 'error');
-                    });
-                });
-            };
-        });
-}
-
-// ==== Conversión de HTML externo a PDF ====
-function convertExternalHtmlToPdf() {
+    // Show loading notification
+    showNotification('Generando PDF del Plan de Estudios...', 'info');
+    
     try {
-        const externalHtmlPath = 'Img/Folleto_Plan_de_Estudios_Comercio45.html';
-
-        // Crear un iframe oculto que cargue el HTML externo
-        const iframe = document.createElement('iframe');
-        iframe.style.position = 'fixed';
-        // Mantener el iframe dentro del viewport para evitar capturas en blanco
-        iframe.style.left = '0';
-        iframe.style.top = '0';
-        iframe.style.width = '1px';
-        iframe.style.height = '1px';
-        // Mantener visible para que html2canvas lo renderice correctamente
-        iframe.style.opacity = '0';
-        iframe.style.pointerEvents = 'none';
-        iframe.setAttribute('aria-hidden', 'true');
-        iframe.src = externalHtmlPath;
-        document.body.appendChild(iframe);
-
-        // Avisar que comenzó la generación
-        try { showNotification('Generando PDF del folleto...', 'info'); } catch (_) {}
-
-        iframe.onload = () => {
-            const doc = iframe.contentDocument || iframe.contentWindow.document;
-
-            // Verificar disponibilidad de html2pdf para evitar PDFs en blanco
-            if (typeof html2pdf === 'undefined') {
-                document.body.removeChild(iframe);
-                console.error('html2pdf no está disponible. Verifica la conexión o el CDN.');
-                showNotification('No se pudo cargar el generador de PDF. Reintenta más tarde.', 'error');
-                return;
-            }
-
-            // Asegurar que los recursos relativos se resuelvan correctamente estableciendo <base> absoluto
-            // Usar URL absoluta evita que se resuelva como "Img/Img/" al estar dentro de /Img/
-            const externalUrl = new URL(externalHtmlPath, window.location.href);
-            const absoluteBaseHref = externalUrl.href.substring(0, externalUrl.href.lastIndexOf('/') + 1);
-            let baseTag = doc.querySelector('base');
-            if (!baseTag) {
-                baseTag = doc.createElement('base');
-                doc.head.prepend(baseTag);
-            }
-            baseTag.href = absoluteBaseHref;
-
-            // Ajustar el tamaño del iframe al tamaño del contenido para capturarlo completamente
-            let width = Math.max(doc.documentElement.scrollWidth, doc.body.scrollWidth, doc.documentElement.clientWidth);
-            let height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, doc.documentElement.clientHeight);
-            if (!width || !height) {
-                // Fallback de seguridad si las dimensiones no se calcularon
-                width = 1024;
-                height = 1448; // aprox A4 @ 96dpi
-            }
-            iframe.style.width = width + 'px';
-            iframe.style.height = height + 'px';
-
-            const opt = {
-                margin: [10, 10, 10, 10],
-                filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: true,
-                    windowWidth: width,
-                    windowHeight: height,
-                    backgroundColor: '#ffffff'
-                },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            const waitFonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
-            const imgs = Array.from(doc.images || []);
-            const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
-
-            Promise.all([waitFonts, waitImages]).then(() => {
-                // Esperar un frame para asegurar layout estable antes de capturar
-                requestAnimationFrame(() => {
-                    html2pdf().set(opt).from(doc.documentElement).save().then(() => {
-                        document.body.removeChild(iframe);
-                        showNotification('¡Folleto PDF descargado correctamente!', 'success');
-
-                        // Track folleto download
-                        if (typeof gtag !== 'undefined') {
-                            gtag('event', 'folleto_download', {
-                                'content_type': 'folleto_materias',
-                                'download_method': 'external_html'
-                            });
-                        }
-                    }).catch(err => {
-                        document.body.removeChild(iframe);
-                        console.error('Error generando PDF:', err);
-                        // Fallback: intentar vía fetch si falla la captura del iframe
-                        try {
-                            convertExternalHtmlToPdfViaFetch();
-                        } catch (e) {
-                            showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
-                        }
-                    });
-                });
-            });
-        };
-
-        iframe.onerror = () => {
-            document.body.removeChild(iframe);
-            // Fallback inmediato al no poder cargar el HTML externo en iframe
-            try {
-                convertExternalHtmlToPdfViaFetch();
-            } catch (e) {
-                showNotification('No se pudo cargar el folleto HTML externo.', 'error');
-            }
-        };
-    } catch (e) {
-        console.error('Error preparando la conversión del HTML a PDF:', e);
-        showNotification('Error al preparar la conversión del folleto.', 'error');
-    }
-}
-
-// Fallback: convertir HTML externo a PDF vía fetch y render en contenedor temporal
-function convertExternalHtmlToPdfViaFetch() {
-    const externalHtmlPath = 'Img/Folleto_Plan_de_Estudios_Comercio45.html';
-    const externalUrl = new URL(externalHtmlPath, window.location.href);
-    const absoluteBaseHref = externalUrl.href.substring(0, externalUrl.href.lastIndexOf('/') + 1);
-
-    fetch(externalHtmlPath, { cache: 'no-cache' })
-        .then(resp => resp.text())
-        .then(htmlText => {
-            const parser = new DOMParser();
-            const parsed = parser.parseFromString(htmlText, 'text/html');
-
-            const container = document.createElement('div');
-            container.style.position = 'absolute';
-            container.style.left = '0';
-            container.style.top = '0';
-            container.style.opacity = '0';
-            container.style.pointerEvents = 'none';
-            container.style.zIndex = '-1';
-
-            // Inyectar estilos y cuerpo del HTML
-            const shadow = document.createElement('div');
-            shadow.innerHTML = (parsed.head ? parsed.head.innerHTML : '') + (parsed.body ? parsed.body.innerHTML : htmlText);
-            container.appendChild(shadow);
-            document.body.appendChild(container);
-
-            // Reescribir rutas relativas de imágenes a absolutas
-            Array.from(container.querySelectorAll('img[src]')).forEach(img => {
-                try {
-                    const src = img.getAttribute('src');
-                    const url = new URL(src, absoluteBaseHref);
-                    img.src = url.href;
-                } catch (_) {}
-            });
-
-            // Medir dimensiones para html2canvas
-            const width = Math.max(container.scrollWidth, container.clientWidth, document.documentElement.clientWidth);
-            const height = Math.max(container.scrollHeight, container.clientHeight, document.documentElement.clientHeight);
-
-            const opt = {
-                margin: [10, 10, 10, 10],
-                filename: 'Folleto_Plan_de_Estudios_Comercio45.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: true,
-                    windowWidth: width,
-                    windowHeight: height,
-                    backgroundColor: '#ffffff'
-                },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            const waitFonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-            const imgs = Array.from(container.querySelectorAll('img'));
-            const waitImages = Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));            
-
-            Promise.all([waitFonts, waitImages]).then(() => {
-                requestAnimationFrame(() => {
-                    html2pdf().set(opt).from(container).save().then(() => {
-                        document.body.removeChild(container);
-                        showNotification('¡Folleto PDF descargado correctamente!', 'success');
-                        if (typeof gtag !== 'undefined') {
-                            gtag('event', 'folleto_download', {
-                                'content_type': 'folleto_materias',
-                                'download_method': 'external_html_fetch'
-                            });
-                        }
-                    }).catch(err => {
-                        document.body.removeChild(container);
-                        console.error('Error generando PDF (fallback):', err);
-                        showNotification('Ocurrió un error al generar el PDF del folleto.', 'error');
-                    });
-                });
-            });
-        })
-        .catch(err => {
-            console.error('No se pudo obtener el HTML externo vía fetch:', err);
-            showNotification('No se pudo obtener el folleto para convertir a PDF.', 'error');
-        });
-}
-
-// ===== PDF VIEWER FUNCTIONALITY =====
-let currentPdfUrl = '';
-
-function openPdfViewer(pdfUrl, title) {
-    currentPdfUrl = pdfUrl;
-    const modal = new bootstrap.Modal(document.getElementById('pdfModal'));
-    const modalTitle = document.getElementById('pdfModalLabel');
-    const pdfViewer = document.getElementById('pdfViewer');
-    const pdfLoading = document.getElementById('pdfLoading');
-    
-    // Update modal title
-    modalTitle.innerHTML = `
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2">
-            <path d="M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8L14 2Z" stroke="currentColor" stroke-width="2"/>
-            <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2"/>
-        </svg>
-        ${title}
-    `;
-    
-    // Show loading and hide iframe
-    pdfLoading.style.display = 'flex';
-    pdfViewer.style.display = 'none';
-    
-    // Load PDF
-    pdfViewer.src = pdfUrl;
-    
-    // Show modal
-    modal.show();
-    
-    // Track PDF views
-    if (typeof gtag !== 'undefined') {
-        gtag('event', 'pdf_view', {
-            'pdf_title': title,
-            'pdf_url': pdfUrl
-        });
-    }
-}
-
-function hidePdfLoading() {
-    const pdfViewer = document.getElementById('pdfViewer');
-    const pdfLoading = document.getElementById('pdfLoading');
-    
-    pdfLoading.style.display = 'none';
-    pdfViewer.style.display = 'block';
-}
-
-function downloadCurrentPdf() {
-    if (currentPdfUrl) {
-        const link = document.createElement('a');
-        // Manejar espacios y caracteres especiales en la URL
-        link.href = encodeURI(currentPdfUrl);
-        link.download = currentPdfUrl.split('/').pop();
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        // Create PDF using jsPDF directly
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
         
-        // Track downloads
+        // Set font
+        doc.setFont('helvetica');
+        
+        // Colors
+        const primaryColor = '#2f6c3a';
+        const secondaryColor = '#e3b800';
+        const textColor = '#333333';
+        
+        let yPosition = 20;
+        
+        // Header
+        doc.setFontSize(20);
+        doc.setTextColor(primaryColor);
+        doc.text('Escuela Superior de Comercio Nº 45', 105, yPosition, { align: 'center' });
+        yPosition += 10;
+        
+        doc.setFontSize(16);
+        doc.text('"Dr. José Roberto González"', 105, yPosition, { align: 'center' });
+        yPosition += 8;
+        
+        doc.setFontSize(14);
+        doc.setTextColor(secondaryColor);
+        doc.text('Técnico Superior en Análisis Funcional de Sistemas Informáticos', 105, yPosition, { align: 'center' });
+        yPosition += 8;
+        
+        doc.setFontSize(12);
+        doc.setTextColor(textColor);
+        doc.text('1957 – Educación, Formación y Trabajo – 2025', 105, yPosition, { align: 'center' });
+        yPosition += 20;
+        
+        // Información General
+        doc.setFontSize(14);
+        doc.setTextColor(primaryColor);
+        doc.text('Información General', 20, yPosition);
+        yPosition += 8;
+        
+        // Draw line
+        doc.setDrawColor(secondaryColor);
+        doc.setLineWidth(0.5);
+        doc.line(20, yPosition, 190, yPosition);
+        yPosition += 10;
+        
+        doc.setFontSize(11);
+        doc.setTextColor(textColor);
+        doc.text('Duración: 3 años', 20, yPosition);
+        doc.text('Nivel: Superior No Universitario', 105, yPosition);
+        doc.text('Validez: Nacional', 150, yPosition);
+        yPosition += 6;
+        
+        doc.text('Modalidad: Presencial, Semipresencial y Libre', 20, yPosition);
+        yPosition += 6;
+        
+        doc.text('Dirección: Av. Iriondo 3233, San Justo, Santa Fe', 20, yPosition);
+        yPosition += 6;
+        
+        doc.text('Teléfono: 03498-427474', 20, yPosition);
+        yPosition += 15;
+        
+        // Plan de Estudios
+        doc.setFontSize(14);
+        doc.setTextColor(primaryColor);
+        doc.text('Plan de Estudios', 20, yPosition);
+        yPosition += 8;
+        
+        // Draw line
+        doc.line(20, yPosition, 190, yPosition);
+        yPosition += 10;
+        
+        // Primer Año
+        doc.setFontSize(12);
+        doc.setTextColor(primaryColor);
+        doc.text('PRIMER AÑO', 20, yPosition);
+        yPosition += 8;
+        
+        const primerAnio = [
+            '• Comunicación',
+            '• Unidad de Definición Institucional I',
+            '• Matemática',
+            '• Inglés Técnico I',
+            '• Psicosociología de las Organizaciones',
+            '• Modelos de Negocios',
+            '• Arquitectura de las Computadoras',
+            '• Gestión de Software I',
+            '• Análisis de Sistemas Organizacionales'
+        ];
+        
+        doc.setFontSize(10);
+        doc.setTextColor(textColor);
+        primerAnio.forEach(materia => {
+            doc.text(materia, 25, yPosition);
+            yPosition += 5;
+        });
+        
+        yPosition += 5;
+        
+        // Segundo Año
+        doc.setFontSize(12);
+        doc.setTextColor(primaryColor);
+        doc.text('SEGUNDO AÑO', 20, yPosition);
+        yPosition += 8;
+        
+        const segundoAnio = [
+            '• Problemáticas Socio Contemporáneas',
+            '• Unidad de Definición Institucional II',
+            '• Inglés Técnico II',
+            '• Estadística',
+            '• Innovación y Desarrollo Emprendedor',
+            '• Gestión de Software II',
+            '• Estrategias de Negocios',
+            '• Desarrollo de Sistemas',
+            '• Práctica Profesionalizante I'
+        ];
+        
+        doc.setFontSize(10);
+        doc.setTextColor(textColor);
+        segundoAnio.forEach(materia => {
+            doc.text(materia, 25, yPosition);
+            yPosition += 5;
+        });
+        
+        yPosition += 5;
+        
+        // Tercer Año
+        doc.setFontSize(12);
+        doc.setTextColor(primaryColor);
+        doc.text('TERCER AÑO', 20, yPosition);
+        yPosition += 8;
+        
+        const tercerAnio = [
+            '• Ética y Responsabilidad Social',
+            '• Derecho y Legislación Laboral',
+            '• Redes y Comunicaciones',
+            '• Seguridad de los Sistemas',
+            '• Bases de Datos',
+            '• Sistema de Información Organizacional',
+            '• Desarrollo de Sistemas Web',
+            '• Práctica Profesionalizante II'
+        ];
+        
+        doc.setFontSize(10);
+        doc.setTextColor(textColor);
+        tercerAnio.forEach(materia => {
+            doc.text(materia, 25, yPosition);
+            yPosition += 5;
+        });
+        
+        yPosition += 15;
+        
+        // Perfil Profesional
+        doc.setFontSize(14);
+        doc.setTextColor(primaryColor);
+        doc.text('Perfil Profesional', 20, yPosition);
+        yPosition += 8;
+        
+        // Draw line
+        doc.line(20, yPosition, 190, yPosition);
+        yPosition += 10;
+        
+        doc.setFontSize(10);
+        doc.setTextColor(textColor);
+        const perfilText = 'El Técnico Superior en Análisis Funcional de Sistemas Informáticos está capacitado para comprender e interpretar los fines, negocios o actividades de una organización, analizar sus procesos, identificar necesidades de información y proponer mejoras. Puede especificar requisitos de software, elaborar manuales y procedimientos, y apoyar la implementación de sistemas actuando como nexo entre usuarios y el equipo de desarrollo.';
+        
+        const splitPerfil = doc.splitTextToSize(perfilText, 170);
+        doc.text(splitPerfil, 20, yPosition);
+        yPosition += splitPerfil.length * 5 + 10;
+        
+        // Competencias
+        doc.setFontSize(12);
+        doc.setTextColor(primaryColor);
+        doc.text('Posee competencias para:', 20, yPosition);
+        yPosition += 8;
+        
+        const competencias = [
+            '• Relevar y documentar requerimientos funcionales y no funcionales',
+            '• Modelar procesos organizacionales y representar la operatoria de la empresa',
+            '• Definir el alcance funcional de proyectos y estimar su tamaño y complejidad',
+            '• Analizar problemas, validar requisitos y transferirlos al equipo técnico',
+            '• Planificar y ejecutar pruebas funcionales',
+            '• Elaborar documentación técnica y de usuario',
+            '• Capacitar usuarios y acompañar la puesta en marcha de soluciones',
+            '• Gestionar cambios de requisitos y administrar solicitudes de mejora',
+            '• Generar propuestas innovadoras y proyectos propios dentro del ámbito informático'
+        ];
+        
+        doc.setFontSize(10);
+        doc.setTextColor(textColor);
+        competencias.forEach(competencia => {
+            doc.text(competencia, 25, yPosition);
+            yPosition += 5;
+        });
+        
+        yPosition += 15;
+        
+        // Área Ocupacional
+        doc.setFontSize(14);
+        doc.setTextColor(primaryColor);
+        doc.text('Área Ocupacional', 20, yPosition);
+        yPosition += 8;
+        
+        // Draw line
+        doc.line(20, yPosition, 190, yPosition);
+        yPosition += 10;
+        
+        doc.setFontSize(10);
+        doc.setTextColor(textColor);
+        const areaText = 'Puede desempeñarse en organismos públicos, privados y del tercer sector, empresas de software, consultoras, o de forma independiente, participando en proyectos de informatización, optimización de procesos y adaptación a nuevos requerimientos.';
+        
+        const splitArea = doc.splitTextToSize(areaText, 170);
+        doc.text(splitArea, 20, yPosition);
+        yPosition += splitArea.length * 5 + 20;
+        
+        // Footer
+        doc.setDrawColor(secondaryColor);
+        doc.setLineWidth(0.5);
+        doc.line(20, yPosition, 190, yPosition);
+        yPosition += 10;
+        
+        doc.setFontSize(9);
+        doc.setTextColor('#666666');
+        doc.text('Escuela Superior de Comercio Nº 45 "Dr. José Roberto González"', 105, yPosition, { align: 'center' });
+        yPosition += 5;
+        doc.text('Av. Iriondo 3233, San Justo, Santa Fe - Tel: 03498-427474', 105, yPosition, { align: 'center' });
+        yPosition += 5;
+        doc.text('Sitio web: comercio45.edu.ar - Email: info@comercio45.edu.ar', 105, yPosition, { align: 'center' });
+        
+        // Save the PDF
+        doc.save('Plan_de_Estudios_Comercio45.pdf');
+        
+        // Restore button state
+        button.classList.remove('loading');
+        button.innerHTML = originalText;
+        
+        // Show success notification
+        showNotification('PDF del Plan de Estudios descargado exitosamente', 'success');
+        
+        // Track PDF download
         if (typeof gtag !== 'undefined') {
             gtag('event', 'pdf_download', {
-                'pdf_url': currentPdfUrl
+                'content_type': 'plan_estudios',
+                'file_name': 'Plan_de_Estudios_Comercio45.pdf'
             });
         }
+        
+    } catch (error) {
+        // Restore button state
+        button.classList.remove('loading');
+        button.innerHTML = originalText;
+        
+        // Show error notification
+        showNotification('Error al generar el PDF. Por favor, intentá nuevamente.', 'error');
+        console.error('Error generating PDF:', error);
     }
-}
-
-// Enhanced download brochure function
-function downloadBrochure() {
-    // Create a comprehensive brochure with all information
-    const brochureContent = {
-        title: "Técnico Superior en Análisis Funcional de Sistemas Informáticos",
-        institution: "Escuela Superior de Comercio Nº 45 - Dr. José Roberto González",
-        documents: [
-            'Resolucion/Diseño_Curricular_Analisis_Funcional_de_Sistemas_Informaticos.pdf',
-            'Resolucion/Dec-1559-7-1-Prác-Profesionalizantes.pdf',
-            'Resolucion/Dec-4199-15-Reglamento-Académico-Marco-RAM.pdf',
-            'Resolucion/RAI esc45 san justo version final.pdf'
-        ]
-    };
-    
-    // For now, download the main curriculum document
-    openPdfViewer('Resolucion/Diseño_Curricular_Analisis_Funcional_de_Sistemas_Informaticos.pdf', 'Folleto Informativo - Plan de Estudios');
-    
-    // Show success message
-    showNotification('¡Folleto informativo abierto! Puedes descargarlo usando el botón de descarga.', 'success');
-}
-
-// ===== NOTIFICATION SYSTEM =====
-// (This function is already defined above, keeping it here for completeness if it were separate)
-// function showNotification(message, type = 'info') { ... }
-
-// ===== ENHANCED FORM HANDLING =====
-function initForms() {
-    const contactForm = document.getElementById('contactForm');
-    if (!contactForm) return;
-    
-    contactForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        // Get form data
-        const formData = {
-            name: document.getElementById('name').value,
-            email: document.getElementById('email').value,
-            phone: document.getElementById('phone').value,
-            subject: document.getElementById('subject').value,
-            message: document.getElementById('message').value
-        };
-        
-        // Validate form
-        if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-            showNotification('Por favor, completá todos los campos obligatorios.', 'error');
-            return;
-        }
-        
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(formData.email)) {
-            showNotification('Por favor, ingresá un email válido.', 'error');
-            return;
-        }
-        
-        // Show loading state
-        const submitBtn = contactForm.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = `
-            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-            Enviando...
-        `;
-        submitBtn.disabled = true;
-        
-        // Simulate form submission (replace with actual form handling)
-        setTimeout(() => {
-            // Reset form
-            contactForm.reset();
-            
-            // Reset button
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-            
-            // Show success message
-            showNotification('¡Mensaje enviado correctamente! Te contactaremos pronto.', 'success');
-            
-            // Track form submission
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'form_submit', {
-                    'form_name': 'contact_form',
-                    'subject': formData.subject
-                });
-            }
-        }, 2000);
-    });
-    
-    // Real-time validation
-    const inputs = contactForm.querySelectorAll('input, select, textarea');
-    inputs.forEach(input => {
-        input.addEventListener('blur', function() {
-            validateField(this);
-        });
-    });
-}
-
-function validateField(field) {
-    const value = field.value.trim();
-    let isValid = true;
-    let message = '';
-    
-    if (field.hasAttribute('required') && !value) {
-        isValid = false;
-        message = 'Este campo es obligatorio';
-    } else if (field.type === 'email' && value) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
-            isValid = false;
-            message = 'Ingresá un email válido';
-        }
-    }
-    
-    // Remove existing feedback
-    const existingFeedback = field.parentNode.querySelector('.invalid-feedback');
-    if (existingFeedback) {
-        existingFeedback.remove();
-    }
-    
-    if (isValid) {
-        field.classList.remove('is-invalid');
-        field.classList.add('is-valid');
-    } else {
-        field.classList.remove('is-valid');
-        field.classList.add('is-invalid');
-        
-        const feedback = document.createElement('div');
-        feedback.className = 'invalid-feedback';
-        feedback.textContent = message;
-        field.parentNode.appendChild(feedback);
-    }
-}
-
-// ===== ERROR HANDLING =====
-window.addEventListener('error', (e) => {
-    console.error('Error occurred:', e.error);
-    // In production, you might want to send this to a logging service
-});
-
-// ===== ANALYTICS AND PERFORMANCE =====
-if ('performance' in window) {
-    window.addEventListener('load', () => {
-        setTimeout(() => {
-            const perfData = performance.getEntriesByType('navigation')[0];
-            console.log('Page load time:', perfData.loadEventEnd - perfData.loadEventStart, 'ms');
-        }, 0);
-    });
-}
-
-// ===== INITIALIZE WHEN DOM IS READY =====
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        console.log('Escuela Superior de Comercio Nº 45 - Website Loaded Successfully! 🎓');
-    });
-} else {
-    console.log('Escuela Superior de Comercio Nº 45 - Website Loaded Successfully! 🎓');
 }

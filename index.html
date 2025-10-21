@@ -59,6 +59,9 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#contacto">Contacto</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showCampusVirtual()">Campus virtual</a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -622,13 +625,23 @@
                             </div>
                             
                             <div class="text-center mt-4">
-                                <button class="btn btn-primary btn-lg" onclick="showPlanDeEstudios()">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2">
-                                        <path d="M2 3H8A4 4 0 0 1 12 7V21A3 3 0 0 0 9 18H2V3Z" stroke="currentColor" stroke-width="2"/>
-                                        <path d="M22 3H16A4 4 0 0 0 12 7V21A3 3 0 0 1 15 18H22V3Z" stroke="currentColor" stroke-width="2"/>
-                                    </svg>
-                                    Ver Plan de Estudios Completo
-                                </button>
+                                <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
+                                    <button class="btn btn-primary btn-lg" onclick="showPlanDeEstudios()">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2">
+                                            <path d="M2 3H8A4 4 0 0 1 12 7V21A3 3 0 0 0 9 18H2V3Z" stroke="currentColor" stroke-width="2"/>
+                                            <path d="M22 3H16A4 4 0 0 0 12 7V21A3 3 0 0 1 15 18H22V3Z" stroke="currentColor" stroke-width="2"/>
+                                        </svg>
+                                        Ver Plan de Estudios Completo
+                                    </button>
+                                    <button class="btn btn-success btn-lg" onclick="downloadPlanEstudiosPDF()">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2">
+                                            <path d="M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15" stroke="currentColor" stroke-width="2"/>
+                                            <polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2"/>
+                                            <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+                                        </svg>
+                                        Descargar PDF
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1191,8 +1204,8 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- html2pdf for PDF generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     
     <!-- Custom JS -->
     <script src="js/script.js"></script>
