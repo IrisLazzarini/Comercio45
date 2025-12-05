@@ -937,7 +937,7 @@ if (document.readyState === 'loading') {
 }
 // ===== CAMPUS VIRTUAL FUNCTIONALITY =====
 function showCampusVirtual() {
-    showNotification('El campus virtual estará disponible próximamente. ¡Mantente atento a las novedades!', 'info');
+    showNotification('Próximamente estará disponible el Campus Virtual. Estamos trabajando para ofrecerte un espacio completo de recursos, actividades y herramientas académicas. Muy pronto vas a poder acceder. ¡No te lo pierdas!', 'info');
     
     // Track campus virtual clicks
             if (typeof gtag !== 'undefined') {
