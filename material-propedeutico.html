@@ -64,9 +64,9 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top custom-navbar" style="background-color: #2f6c3a;">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top custom-navbar">
         <div class="container">
-            <a class="navbar-brand" href="index.html">
+            <a class="navbar-brand" href="index.html#inicio">
                 <img src="Img/logo-comercio45.jpeg" alt="Logo Comercio 45" class="logo-img me-2">
                 <span class="brand-text">Comercio 45</span>
             </a>
@@ -75,8 +75,8 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav">
                     <li class="nav-item">
                         <a class="nav-link" href="index.html#inicio">Inicio</a>
                     </li>
@@ -109,8 +109,13 @@
                             <li><a class="dropdown-item" href="que-es-propedeutico.html">¿Qué es el propedéutico?</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" onclick="showCampusVirtual()">Campus Virtual</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownCampus" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Campus
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdownCampus">
+                            <li><a class="dropdown-item" href="campus-virtual.html">Campus Virtual</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="index.html#contacto">Contacto</a>
