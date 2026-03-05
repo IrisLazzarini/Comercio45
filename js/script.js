@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initParallaxEffects();
     initEntranceAnimations();
     initDocumentsDropdown();
+    initCareerSelector();
     
     // Set loaded flag
     setTimeout(() => {
@@ -95,6 +96,137 @@ function initParallaxEffects() {
             const speed = element.dataset.parallax || 0.5;
             const yPos = -(scrolled * speed);
             element.style.transform = `translateY(${yPos}px)`;
+        });
+    });
+}
+
+// ===== CAREER SELECTOR: cards con imagen, toggle y panel de contenido =====
+// Comportamiento: click en card muestra contenido debajo; click en la misma card lo oculta (toggle).
+// Click en otra card oculta el contenido anterior y muestra el nuevo.
+function initCareerSelector() {
+    const selector = document.getElementById('career-selector');
+    const careerContent = document.getElementById('career-content');
+    const placeholder = document.getElementById('career-content-placeholder');
+    const cards = selector ? selector.querySelectorAll('.career-card') : [];
+    const panels = {
+        sistemas: document.getElementById('career-sistemas'),
+        administracion: document.getElementById('career-administracion')
+    };
+
+    if (!cards.length || !panels.sistemas || !panels.administracion) return;
+
+    // Animación de entrada: mostrar cards con stagger cuando la sección entra en viewport
+    if (selector) {
+        const careerSection = document.getElementById('la-carrera');
+        if (careerSection) {
+            const careerObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        selector.classList.add('is-visible');
+                    }
+                });
+            }, { rootMargin: '0px 0px -80px 0px', threshold: 0.1 });
+            careerObserver.observe(careerSection);
+        }
+    }
+
+    /** Oculta todo el contenido de carrera y vuelve a mostrar el placeholder (toggle off). */
+    function hideCareerContent() {
+        cards.forEach(card => {
+            card.classList.remove('active');
+            card.setAttribute('aria-selected', 'false');
+        });
+
+        const activePanel = Object.values(panels).find(p => p && p.classList.contains('active'));
+        const duration = 250;
+
+        if (activePanel) {
+            activePanel.classList.add('career-panel--closing');
+            let done = false;
+            const afterClose = () => {
+                if (done) return;
+                done = true;
+                activePanel.classList.remove('active', 'career-panel-enter', 'career-panel--closing');
+                activePanel.setAttribute('aria-hidden', 'true');
+                activePanel.style.display = 'none';
+                activePanel.removeEventListener('transitionend', afterClose);
+                if (placeholder) {
+                    placeholder.classList.remove('career-placeholder-hidden');
+                    placeholder.setAttribute('aria-hidden', 'false');
+                    placeholder.style.display = '';
+                }
+            };
+            activePanel.addEventListener('transitionend', afterClose);
+            setTimeout(afterClose, duration + 50);
+        } else {
+            Object.keys(panels).forEach(id => {
+                const panel = panels[id];
+                if (panel) {
+                    panel.classList.remove('active', 'career-panel-enter', 'career-panel--closing');
+                    panel.setAttribute('aria-hidden', 'true');
+                    panel.style.display = 'none';
+                }
+            });
+            if (placeholder) {
+                placeholder.classList.remove('career-placeholder-hidden');
+                placeholder.setAttribute('aria-hidden', 'false');
+                placeholder.style.display = '';
+            }
+        }
+    }
+
+    /** Muestra el panel de la carrera elegida y oculta el resto. */
+    function showCareer(careerId) {
+        const currentPanel = panels[careerId];
+        const isAlreadyActive = currentPanel && currentPanel.classList.contains('active');
+
+        // Toggle: si la card ya estaba seleccionada, ocultar contenido y mostrar placeholder
+        if (isAlreadyActive) {
+            hideCareerContent();
+            return;
+        }
+
+        // Quitar estado activo de todas las cards y marcar solo la elegida
+        cards.forEach(card => {
+            const isActive = card.dataset.career === careerId;
+            card.classList.toggle('active', isActive);
+            card.setAttribute('aria-selected', isActive);
+        });
+
+        // Ocultar placeholder y mostrar solo el panel de la carrera seleccionada
+        if (placeholder) {
+            placeholder.classList.add('career-placeholder-hidden');
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.style.display = 'none';
+        }
+        Object.keys(panels).forEach(id => {
+            const panel = panels[id];
+            if (!panel) return;
+            const visible = id === careerId;
+            panel.classList.remove('career-panel--closing');
+            panel.classList.toggle('active', visible);
+            panel.setAttribute('aria-hidden', !visible);
+            panel.style.display = visible ? 'block' : 'none';
+            if (visible) panel.classList.add('career-panel-enter');
+        });
+
+        // Scroll suave al contenedor de contenido (útil en móvil)
+        if (careerContent) {
+            requestAnimationFrame(() => {
+                careerContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        }
+    }
+
+    cards.forEach(card => {
+        card.addEventListener('click', function () {
+            showCareer(this.dataset.career);
+        });
+        card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
         });
     });
 }
@@ -533,6 +665,12 @@ function updateDarkModeToggle() {
             Modo Oscuro
         `;
     }
+}
+
+// ===== DOCUMENTS DROPDOWN (compatibilidad) =====
+function initDocumentsDropdown() {
+    // Los documentos se muestran como botones en la sección de carrera
+    // Esta función se mantiene por compatibilidad
 }
 
 // ===== DROPDOWN FUNCTIONALITY =====
